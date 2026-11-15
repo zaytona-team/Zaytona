@@ -147,6 +147,7 @@ Fetch these when the task requires it.
 | `Documentation/STAGE3-technical-documentation.md` | User stories, ER diagram, sequence diagrams, full API tables |
 | `Documentation/zaytona-stage3-wireframes.md` | All 11 screen specs — layout, components, interaction states |
 | `Documentation/STAGE2-project-charter.md` | Scope boundaries, risks, sprint plan |
+| `QA_FINDINGS.md` | QA findings from the 2026-11-03 end-to-end run that need an app change — by feature, with code locations and fixes |
 
 ---
 
