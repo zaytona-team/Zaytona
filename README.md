@@ -43,6 +43,7 @@
 | Warm API latency (13 endpoints, 15 samples each) | p50 **150–183 ms**, p95 ≤ 245 ms |
 | Cold start after idle | **43.0 s** and **73.5 s** |
 | Findings | **40** — 2 Critical · 7 High · 17 Medium · 14 Low |
+| Where the fixes land | **17** backend only · **14** frontend only · **9** both — per-branch lists in [§4.5](#45-findings-by-layer-and-feature) |
 
 ```mermaid
 pie showData
@@ -177,48 +178,48 @@ Status: ✅ reproduced end-to-end · 🔬 confirmed on the live database / proto
 
 ### 4.1 Summary table
 
-| ID | Severity | Area | Finding | Status |
-|---|---|---|---|---|
-| F-01 | Critical | Push | No push notification is ever delivered in production; the API still answers "Notification sent successfully" | ✅ |
-| F-02 | Critical | Real-time | Live updates silently stop after the app has been away > 15 min (socket reconnects with an expired token) | ✅ 🔬 |
-| F-03 | High | Push | After log-in or sign-up the device is not registered for push until the app is restarted | ✅ |
-| F-04 | High | Groups | "Create group" and "Join group" sheets stay open after success → users tap again → duplicate group / "Already a member" error | ✅ |
-| F-05 | High | Performance | First request after idle takes 43–73 s (free instance sleeping); app gives up after 30 s and retries once | ✅ |
-| F-06 | High | Performance | All requests and socket traffic are processed one at a time (psycopg2 blocks the single eventlet worker) | ✅ |
-| F-07 | High | Data / Arabic | Arabic text is rewritten on save (`ة→ه`, `أ/إ/آ→ا`, `ى→ي`) in names of people, groups, lists, items and recipes | ✅ |
-| F-08 | High | Config | Documented test account B is not on the production OTP whitelist — each login sends a real, paid OTP | ✅ |
-| F-09 | High | Background jobs | 12-hour list reminders and 7-day history retention never run (no Celery broker / worker deployed) | 📖 |
-| F-10 | Medium | Lists | List cards count items that already moved to trip history (e.g. card "3 items", list shows 2) | ✅ |
-| F-11 | Medium | Dates | All dates/times are shown in UTC (3 h behind Riyadh); items created after midnight show yesterday | ✅ |
-| F-12 | Medium | Items | Adding an item that already exists merges silently and drops the second member's brand, note and urgency | ✅ |
-| F-13 | Medium | Trips | Any member can close another member's active trip through `PATCH /lists/{id}/complete` | ✅ |
-| F-14 | Medium | Trips | Trip actions don't check the trip's state — cancelling a *completed* trip erases it from history | ✅ |
-| F-15 | Medium | Lists | "Clear list" also deletes the items stored in trip history | ✅ |
-| F-16 | Medium | History | Deleting an item deletes its whole history (DB rule `ON DELETE CASCADE`, model says `SET NULL`) | ✅ 🔬 |
-| F-17 | Medium | Trips | No way in the app to cancel a trip or change the buyer — a wrong assignment locks ticking for everyone else | 📖 |
-| F-18 | Medium | Notifications | "I'm heading out" and "ask members" events reach the app but are never shown — they rely on push only (F-01) | 📖 |
-| F-19 | Medium | Auth UI | OTP boxes reject paste / SMS autofill (each box holds 1 char); an incomplete code is sent to the server | ✅ |
-| F-20 | Medium | Validation | Ordinary text is rejected as "disallowed characters": `;`, `--`, phrases like "select … from …" | ✅ |
-| F-21 | Medium | Groups | Leaving your personal group deletes it with all its lists (API path; the app hides the button) | 📖 |
-| F-22 | Medium | API errors | 500 instead of 4xx: admin recipe removal, recipe reads by non-members / bad ids, malformed catalog `item_id` on add item | ✅ |
-| F-23 | Medium | Scope | Recipes (US-33…37) exist only in the API — the app has no recipe screens although the README lists the feature | 📖 |
-| F-24 | Medium | Security | OTP bypass active in production with a fixed code; no rate limit on OTP-sending endpoints | 📖 |
-| F-25 | Medium | Security | A GitHub personal access token is stored in plain text in a local repository's remote URL | 🔬 |
-| F-40 | Medium | Stability | After joining a group the group page can stay on the loading spinner: `GetGroupCubit` emits after it was closed (`Bad state: Cannot emit new states after calling close`) | ✅ |
-| F-26 | Low | i18n | Server error messages appear in English inside the Arabic UI ("Phone already registered", "Invalid invite code") | ✅ |
-| F-27 | Low | i18n | Arabic plural forms are wrong ("2 عنصر", "3 عنصر", "1 أفراد", "2 أفراد") | ✅ |
-| F-28 | Low | i18n / RTL | Phone number renders as `966555455544+` in the Arabic account screen | ✅ |
-| F-29 | Low | i18n | Untranslated strings in Arabic mode: units (`pcs`), trip badge `items 2`; OTP subtitle always says "via WhatsApp" | ✅ |
-| F-30 | Low | Layout | "Manual add" button covers the last row of the catalog grid | ✅ |
-| F-31 | Low | Onboarding | Notification permission is requested before the first screen; a "Welcome to Zaytona" notification is posted on every cold start | ✅ |
-| F-32 | Low | Groups | Group list has no defined order — new groups appear at the bottom of the drawer | ✅ |
-| F-33 | Low | Settings | Log out happens on one tap with no confirmation; last name and avatar of the previous user stay in secure storage | ✅ |
-| F-34 | Low | Profile | Avatar URL saved with a trailing `?` (differs from the catalogue URL); activity-log rows show an empty avatar | ✅ |
-| F-35 | Low | History | The documented time-limited "Undo" for bulk delete is not implemented (fields exist, never written) | 📖 |
-| F-36 | Low | Efficiency | The app re-fetches group detail repeatedly (17 × `GET /groups/{id}` in one short session) | ✅ |
-| F-37 | Low | Security | Item photo upload trusts the client's MIME type (no content sniffing) before storing in a public bucket | 📖 |
-| F-38 | Low | API design | Non-standard status `209` for duplicates; recipe routes live under `/api/v1/recipes/…` (not where the docs say); Swagger lists trip routes as `//lists/…` | 🔬 |
-| F-39 | Low | Database | Missing indexes on hot paths (`list_actions.list_item_id`, `user_devices.fcm_token`, `trips(list_id, status)`) | 🔬 |
+| ID | Severity | Feature | Layer | Finding | Status |
+|---|---|---|---|---|---|
+| F-01 | Critical | Notifications & reminders | Backend | No push notification is ever delivered in production; the API still answers "Notification sent successfully" | ✅ |
+| F-02 | Critical | Real-time sync | Both | Live updates silently stop after the app has been away > 15 min (socket reconnects with an expired token) | ✅ 🔬 |
+| F-03 | High | Notifications & reminders | Frontend | After log-in or sign-up the device is not registered for push until the app is restarted | ✅ |
+| F-04 | High | Groups | Frontend | "Create group" and "Join group" sheets stay open after success → users tap again → duplicate group / "Already a member" error | ✅ |
+| F-05 | High | Platform & cross-cutting | Both | First request after idle takes 43–73 s (free instance sleeping); the app times out after 30 s and shows a network error | ✅ |
+| F-06 | High | Platform & cross-cutting | Backend | All requests and socket traffic are processed one at a time (psycopg2 blocks the single eventlet worker) | ✅ |
+| F-07 | High | Localization (Arabic, RTL, dates) | Backend | Arabic text is rewritten on save (`ة→ه`, `أ/إ/آ→ا`, `ى→ي`) in names of people, groups, lists, items and recipes | ✅ |
+| F-08 | High | Authentication & onboarding | Backend | Documented test account B is not on the production OTP whitelist — each login sends a real, paid OTP | ✅ |
+| F-09 | High | Notifications & reminders | Backend | 12-hour list reminders and 7-day history retention never run (no Celery broker / worker deployed) | 📖 |
+| F-10 | Medium | Shopping lists | Both | List cards count items that already moved to trip history (e.g. card "3 items", list shows 2) | ✅ |
+| F-11 | Medium | Localization (Arabic, RTL, dates) | Frontend | All dates/times are shown in UTC (3 h behind Riyadh); items created after midnight show yesterday | ✅ |
+| F-12 | Medium | Items & catalog | Both | Adding an item that already exists merges silently and drops the second member's brand, note and urgency | ✅ |
+| F-13 | Medium | Trips & buying | Backend | Any member can close another member's active trip through `PATCH /lists/{id}/complete` | ✅ |
+| F-14 | Medium | Trips & buying | Backend | Trip actions don't check the trip's state — cancelling a *completed* trip erases it from history | ✅ |
+| F-15 | Medium | Shopping lists | Backend | "Clear list" also deletes the items stored in trip history | ✅ |
+| F-16 | Medium | History | Backend | Deleting an item deletes its whole history (DB rule `ON DELETE CASCADE`, model says `SET NULL`) | ✅ 🔬 |
+| F-17 | Medium | Trips & buying | Both | No way in the app to cancel a trip or change the buyer — a wrong assignment locks ticking for everyone else | 📖 |
+| F-18 | Medium | Notifications & reminders | Frontend | "I'm heading out" and "ask members" events reach the app but are never shown — they rely on push only (F-01) | 📖 |
+| F-19 | Medium | Authentication & onboarding | Frontend | OTP boxes reject paste / SMS autofill (each box holds 1 char); an incomplete code is sent to the server | ✅ |
+| F-20 | Medium | Platform & cross-cutting | Backend | Ordinary text is rejected as "disallowed characters": `;`, `--`, phrases like "select … from …" | ✅ |
+| F-21 | Medium | Groups | Backend | Leaving your personal group deletes it with all its lists (API path; the app hides the button) | 📖 |
+| F-22 | Medium | Recipes | Backend | 500 instead of 4xx: admin recipe removal, recipe reads by non-members / bad ids, malformed catalog `item_id` on add item | ✅ |
+| F-23 | Medium | Recipes | Frontend | Recipes (US-33…37) exist only in the API — the app has no recipe screens although the README lists the feature | 📖 |
+| F-24 | Medium | Authentication & onboarding | Backend | OTP bypass active in production with a fixed code; no rate limit on OTP-sending endpoints | 📖 |
+| F-25 | Medium | Platform & cross-cutting | Both | A GitHub personal access token is stored in plain text in a local repository's remote URL | 🔬 |
+| F-40 | Medium | Groups | Frontend | After joining a group the group page can stay on the loading spinner: `GetGroupCubit` emits after it was closed (`Bad state: Cannot emit new states after calling close`) | ✅ |
+| F-26 | Low | Localization (Arabic, RTL, dates) | Both | Server error messages appear in English inside the Arabic UI ("Phone already registered", "Invalid invite code") | ✅ |
+| F-27 | Low | Localization (Arabic, RTL, dates) | Frontend | Arabic plural forms are wrong ("2 عنصر", "3 عنصر", "1 أفراد", "2 أفراد") | ✅ |
+| F-28 | Low | Localization (Arabic, RTL, dates) | Frontend | Phone number renders as `966555455544+` in the Arabic account screen | ✅ |
+| F-29 | Low | Localization (Arabic, RTL, dates) | Frontend | Untranslated strings in Arabic mode: units (`pcs`), trip badge `items 2`; OTP subtitle always says "via WhatsApp" | ✅ |
+| F-30 | Low | Items & catalog | Frontend | "Manual add" button covers the last row of the catalog grid | ✅ |
+| F-31 | Low | Authentication & onboarding | Frontend | Notification permission is requested before the first screen; a "Welcome to Zaytona" notification is posted on every cold start | ✅ |
+| F-32 | Low | Groups | Backend | Group list has no defined order — new groups appear at the bottom of the drawer | ✅ |
+| F-33 | Low | Profile & settings | Frontend | Log out happens on one tap with no confirmation; last name and avatar of the previous user stay in secure storage | ✅ |
+| F-34 | Low | Profile & settings | Both | Avatar URL saved with a trailing `?` (differs from the catalogue URL); activity-log rows show an empty avatar | ✅ |
+| F-35 | Low | History | Both | The documented time-limited "Undo" for bulk delete is not implemented (fields exist, never written) | 📖 |
+| F-36 | Low | Groups | Frontend | The app re-fetches group detail repeatedly (17 × `GET /groups/{id}` in one short session) | ✅ |
+| F-37 | Low | Items & catalog | Backend | Item photo upload trusts the client's MIME type (no content sniffing) before storing in a public bucket | 📖 |
+| F-38 | Low | Platform & cross-cutting | Backend | Non-standard status `209` for duplicates; recipe routes live under `/api/v1/recipes/…` (not where the docs say); Swagger lists trip routes as `//lists/…` | 🔬 |
+| F-39 | Low | Platform & cross-cutting | Backend | Missing indexes on hot paths (`list_actions.list_item_id`, `user_devices.fcm_token`, `trips(list_id, status)`) | 🔬 |
 
 ```mermaid
 pie showData
@@ -277,7 +278,7 @@ sequenceDiagram
 
 #### F-05 · High · Cold start of 43–73 seconds
 
-- **Evidence:** first request after idle: **42.96 s** (`GET /categories/`, 2026-11-02 21:17 UTC) and **73.5 s** (`POST /auth/otp/verify`, 2026-11-03 12:29 UTC); the following requests took 0.42 s. The app's Dio client uses `receiveTimeout: 30 s` with one automatic retry, so a user opening the app in the morning waits up to a minute on the splash/first screen, or sees an error.
+- **Evidence:** first request after idle: **42.96 s** (`GET /categories/`, 2026-11-02 21:17 UTC) and **73.5 s** (`POST /auth/otp/verify`, 2026-11-03 12:29 UTC); the following requests took 0.42 s. The app's requests time out after 30 s (`connectTimeout` / `receiveTimeout`) and a timeout is not retried, so the first request of the day waits 30 s and then shows a network error; trying again works once the instance is awake.
 - **Fix:** a paid Render instance (no spin-down), or a scheduled keep-alive ping; show a "waking up the server" state instead of a generic error.
 
 #### F-06 · High · Requests are processed one at a time
@@ -345,6 +346,49 @@ sequenceDiagram
 | F-38 | `POST /lists/{id}/items` returns **209** when merged; `api.add_namespace(recipes_ns, path="")` falls back to `/recipes`, so the real routes are `/api/v1/recipes/groups/{id}/recipes`, `/api/v1/recipes/{rid}`, `/api/v1/recipes/lists/{id}/items/from-recipe/{rid}`; trips (`path="/"`) show as `//lists/…` in Swagger | use 200 + flag; mount namespaces with explicit paths and update the docs |
 | F-39 | Live indexes: `list_actions` only on `list_id`; `user_devices` only on `user_id`; `trips` only on `list_id` | add indexes before data grows (history cascade deletes and token look-ups scan) |
 
+### 4.5 Findings by layer and feature
+
+Every finding is also listed in the branch where its fix lands, grouped by feature, with code links at the tested commit and the fix for that layer:
+
+| List | Findings |
+|---|---|
+| [`backend` › QA_FINDINGS.md](https://github.com/zaytona-team/Zaytona.app/blob/backend/QA_FINDINGS.md) | 26 — 17 backend only + 9 shared |
+| [`frontend` › QA_FINDINGS.md](https://github.com/zaytona-team/Zaytona.app/blob/frontend/QA_FINDINGS.md) | 23 — 14 frontend only + 9 shared |
+
+*Both* means each side needs its own change; the finding appears in both lists, each with that side's part. F-25 (a token in a local clone) affects the whole repository and is listed in both.
+
+```mermaid
+pie showData
+    title Where the fix lands (40 findings)
+    "Backend only" : 17
+    "Frontend only" : 14
+    "Both" : 9
+```
+
+```mermaid
+xychart-beta
+    title "Findings by feature (all layers)"
+    x-axis ["Auth", "Profile", "Groups", "Lists", "Items", "Trips", "History", "Notify", "Real-time", "Recipes", "L10n", "Platform"]
+    y-axis "Findings" 0 --> 7
+    bar [4, 2, 5, 2, 3, 3, 2, 4, 1, 2, 6, 6]
+```
+
+| Feature | Scope | Backend only | Frontend only | Both | Total |
+|---|---|---|---|---|---|
+| Authentication & onboarding | US-01, US-02, US-36 · sign-up, log-in, OTP, first launch | F-08, F-24 | F-19, F-31 | — | 4 |
+| Profile & settings | US-03 · account, avatar, log-out | — | F-33 | F-34 | 2 |
+| Groups | US-04 – US-10, US-13 · personal group, create, join, members, admin | F-21, F-32 | F-04, F-40, F-36 | — | 5 |
+| Shopping lists | US-11, US-14, US-23 · list cards, create / rename / delete, clear list | F-15 | — | F-10 | 2 |
+| Items & catalog | US-16, US-21, US-22, US-25 · add / edit / delete, duplicates, photos, catalog | F-37 | F-30 | F-12 | 3 |
+| Trips & buying | US-15, US-26, US-38 · assign buyer, buying view, finish / cancel trip | F-13, F-14 | — | F-17 | 3 |
+| History | US-28, US-29 · activity log, trip history, undo | F-16 | — | F-35 | 2 |
+| Notifications & reminders | US-31, US-32 · push, device registration, buyer alerts, reminders | F-01, F-09 | F-03, F-18 | — | 4 |
+| Real-time sync | US-24 · Socket.IO live updates | — | — | F-02 | 1 |
+| Recipes | US-33 – US-37 · recipes, import into a list | F-22 | F-23 | — | 2 |
+| Localization (Arabic, RTL, dates) | Arabic text, plurals, RTL, translations, local time | F-07 | F-11, F-27, F-28, F-29 | F-26 | 6 |
+| Platform & cross-cutting | hosting, performance, validation, API conventions, database, repository access | F-06, F-20, F-38, F-39 | — | F-05, F-25 | 6 |
+| **Total** | | **17** | **14** | **9** | **40** |
+
 ## 5. Performance
 
 All timings are wall-clock from the test machine to `zaytona-app.onrender.com` (Cloudflare edge → Render), so they include the network round trip (≈ 100–120 ms of every number below).
@@ -364,7 +408,7 @@ xychart-beta
     bar [42.96, 73.5, 0.17]
 ```
 
-The app's Dio client waits 30 s (`receiveTimeout`) and retries once, so the first screen of the day can take up to a minute or end in an error (F-05).
+The app's requests time out after 30 s (`connectTimeout` / `receiveTimeout`) and a timeout is not retried, so on a cold start the first screen waits 30 s and then shows a network error (F-05).
 
 ### 5.2 Warm API latency per endpoint (15 sequential samples each)
 
@@ -527,13 +571,13 @@ xychart-beta
 | `list.items_imported` | recipe import | group | `GroupListsCubit` | lists reload |
 | `trip.assigned` | assign buyer | group | `ActiveTripCubit` | buyer state |
 | `trip.completed` / `trip.cancelled` | finish / cancel | group | `ActiveTripCubit`, `HistoryCubit` | buyer state cleared |
-| `trip.heading_out` | buyer "I'm heading out" | group | **none** | **nothing on screen** — relies on FCM only (F-02) |
-| `trip.asked` | buyer asks chosen members | user | **none** | **nothing on screen** — relies on FCM only (F-02) |
+| `trip.heading_out` | buyer "I'm heading out" | group | **none** | **nothing on screen** — relies on FCM only (F-18; push itself is broken, F-01) |
+| `trip.asked` | buyer asks chosen members | user | **none** | **nothing on screen** — relies on FCM only (F-18; push itself is broken, F-01) |
 | `group.member_joined` / `.member_left` / `.member_removed` / `.admin_transferred` | membership | group | `GroupSettingsCubit` | settings reload |
 | `group.updated` | rename / icon | group | `GroupSettingsCubit`, `ListGroupsCubit` | patched |
 | `group.deleted` | delete / last member leaves | group | `GroupSettingsCubit`, `ListGroupsCubit` | group removed |
 | `group.membership_changed` | join / remove / leave | user | `ListGroupsCubit` | drawer updated |
-| `recipe.created` / `.updated` / `.deleted` | recipes API | group | **none** | no recipe UI exists (F-19) |
+| `recipe.created` / `.updated` / `.deleted` | recipes API | group | **none** | no recipe UI exists (F-23) |
 | *(any `item.*`)* | — | — | **not** `GroupListsCubit` | list-card counts stay stale until the page reloads |
 
 ### 6.3 Connection lifecycle problems
