@@ -2,6 +2,8 @@
 
 Every problem found and fixed on this branch, in the order they surfaced while wiring the frontend to this API.
 
+> Findings from the end-to-end QA run of 2026-11-03 that need a backend change are listed by feature in [QA_FINDINGS.md](QA_FINDINGS.md).
+
 1. **`email` was wrongly required on `/auth/register`.** The `users.email` column is `nullable=True` in the model, and the frontend's own copy says "Email is optional and can be used as a fallback method" — but `register_model` in `auth.py` had `fields.String(required=True)`. Any signup without an email was rejected at the validation layer before it even reached the facade. Fixed to `required=False`.
 
 2. **Duplicate-email check false-positives once email became optional.** `register_user()` called `self.users.get_by_email(email)` unconditionally. With `email=None`, that runs `WHERE email IS NULL`, which matches *any* existing user who also skipped email — so the second person to sign up without an email would incorrectly get "Email already registered" (409). Fixed to only run the check when an email was actually provided.
