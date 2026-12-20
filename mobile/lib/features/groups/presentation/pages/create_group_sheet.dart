@@ -68,9 +68,9 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
       return;
     }
     context.read<CreateGroupCubit>().submit(
-          name: _nameController.text.trim(),
-          icon: _selectedIcon.apiValue,
-        );
+      name: _nameController.text.trim(),
+      icon: _selectedIcon.apiValue,
+    );
   }
 
   @override
@@ -79,10 +79,15 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
     return BlocListener<CreateGroupCubit, CreateGroupState>(
       listener: (context, state) {
         if (state is CreateGroupSuccess) {
-          if (widget.onSuccess != null) {
-            widget.onSuccess!(state.group);
+          final router = GoRouter.of(context);
+          final onSuccess = widget.onSuccess;
+
+          Navigator.of(context).pop();
+
+          if (onSuccess != null) {
+            onSuccess(state.group);
           } else {
-            context.go('/groups/${state.group.groupId}');
+            router.go('/groups/${state.group.groupId}');
           }
         }
       },
@@ -91,7 +96,8 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
           left: ZaytonaSpacing.space5,
           right: ZaytonaSpacing.space5,
           top: ZaytonaSpacing.space3,
-          bottom: MediaQuery.of(context).viewInsets.bottom + ZaytonaSpacing.space6,
+          bottom:
+              MediaQuery.of(context).viewInsets.bottom + ZaytonaSpacing.space6,
         ),
         decoration: const BoxDecoration(
           color: ZaytonaColors.surfaceCard,
@@ -144,7 +150,9 @@ class _CreateGroupViewState extends State<_CreateGroupView> {
   Widget _createButton(AppLocalizations l10n) {
     return BlocBuilder<CreateGroupCubit, CreateGroupState>(
       builder: (context, state) {
-        final isLoading = state is CreateGroupLoading;
+        final isLoading =
+            state is CreateGroupLoading || state is CreateGroupSuccess;
+
         return ZaytonaButton(
           label: l10n.createGroupAction,
           variant: ZaytonaButtonVariant.primary,

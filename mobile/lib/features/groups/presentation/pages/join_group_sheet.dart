@@ -53,7 +53,9 @@ class _JoinGroupViewState extends State<_JoinGroupView> {
     // stays the source of truth for whether the code is valid/unexpired.
     if (code.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.inviteCodeRequired)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.inviteCodeRequired),
+        ),
       );
       return;
     }
@@ -66,10 +68,15 @@ class _JoinGroupViewState extends State<_JoinGroupView> {
     return BlocListener<JoinGroupCubit, JoinGroupState>(
       listener: (context, state) {
         if (state is JoinGroupSuccess) {
-          if (widget.onSuccess != null) {
-            widget.onSuccess!(state.group.groupId);
+          final router = GoRouter.of(context);
+          final onSuccess = widget.onSuccess;
+
+          Navigator.of(context).pop();
+
+          if (onSuccess != null) {
+            onSuccess(state.group.groupId);
           } else {
-            context.go('/groups/${state.group.groupId}');
+            router.go('/groups/${state.group.groupId}');
           }
         }
       },
@@ -79,7 +86,8 @@ class _JoinGroupViewState extends State<_JoinGroupView> {
           right: ZaytonaSpacing.space5,
           top: ZaytonaSpacing.space3,
           // push content up when the keyboard opens
-          bottom: MediaQuery.of(context).viewInsets.bottom + ZaytonaSpacing.space6,
+          bottom:
+              MediaQuery.of(context).viewInsets.bottom + ZaytonaSpacing.space6,
         ),
         decoration: const BoxDecoration(
           color: ZaytonaColors.surfaceCard,
@@ -124,7 +132,8 @@ class _JoinGroupViewState extends State<_JoinGroupView> {
   Widget _joinButton(AppLocalizations l10n) {
     return BlocBuilder<JoinGroupCubit, JoinGroupState>(
       builder: (context, state) {
-        final isLoading = state is JoinGroupLoading;
+        final isLoading =
+            state is JoinGroupLoading || state is JoinGroupSuccess;
         return ZaytonaButton(
           label: l10n.joinAction,
           variant: ZaytonaButtonVariant.primary,
