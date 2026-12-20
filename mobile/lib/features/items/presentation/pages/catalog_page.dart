@@ -253,7 +253,9 @@ class _CatalogView extends StatelessWidget {
                           ZaytonaSpacing.space5,
                           ZaytonaSpacing.space1,
                           ZaytonaSpacing.space5,
-                          ZaytonaSpacing.space12,
+                          ZaytonaSpacing.controlHLg +
+                              ZaytonaSpacing.space4 +
+                              ZaytonaSpacing.space4,
                         ),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
