@@ -168,6 +168,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   subtitle: Text(
                     _phone,
+                    textDirection: TextDirection.ltr,
                     style: TextStyle(color: textColor.withValues(alpha: 0.6)),
                   ),
                   trailing: ZaytonaIconButton(
