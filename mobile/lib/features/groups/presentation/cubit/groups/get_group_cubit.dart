@@ -8,27 +8,37 @@ part 'get_group_state.dart';
 
 class GetGroupCubit extends Cubit<GetGroupState> {
   GetGroupCubit(this._getGroupUseCase, this._getMembersUseCase)
-      : super(GetGroupInitial());
+    : super(GetGroupInitial());
   final GetGroupUseCase _getGroupUseCase;
   final GetGroupMembersUseCase _getMembersUseCase;
 
   Future<void> load(String groupId) async {
+    if (isClosed) return;
+
     emit(GetGroupLoading());
+
     final result = await _getGroupUseCase(GetGroupParams(groupId));
-    await result.fold(
-      (failure) async => emit(GetGroupError(failure.message)),
-      (group) async {
-        if (group.isPrivate) {
-          emit(GetGroupLoaded(group));
-          return;
-        }
-        final membersResult =
-            await _getMembersUseCase(GetGroupMembersParams(groupId));
-        membersResult.fold(
-          (failure) => emit(GetGroupError(failure.message)),
-          (members) => emit(GetGroupLoaded(group, members: members)),
-        );
-      },
-    );
+
+    if (isClosed) return;
+
+    await result.fold((failure) async => emit(GetGroupError(failure.message)), (
+      group,
+    ) async {
+      if (group.isPrivate) {
+        emit(GetGroupLoaded(group));
+        return;
+      }
+
+      final membersResult = await _getMembersUseCase(
+        GetGroupMembersParams(groupId),
+      );
+
+      if (isClosed) return;
+
+      membersResult.fold(
+        (failure) => emit(GetGroupError(failure.message)),
+        (members) => emit(GetGroupLoaded(group, members: members)),
+      );
+    });
   }
 }
