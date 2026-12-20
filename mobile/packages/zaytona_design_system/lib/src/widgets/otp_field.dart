@@ -96,3 +96,94 @@ class _ZaytonaOtpFieldState extends State<ZaytonaOtpField> {
     );
   }
 }
+
+class ZaytonaOtpInput extends StatelessWidget {
+  const ZaytonaOtpInput({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+    this.length = 4,
+    this.error = false,
+  }) : assert(length > 0);
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final ValueChanged<String> onChanged;
+  final int length;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: [
+          ListenableBuilder(
+            listenable: Listenable.merge([controller, focusNode]),
+            builder: (context, _) {
+              final code = controller.text;
+
+              return ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < length; i++) ...[
+                      if (i > 0) const SizedBox(width: ZaytonaSpacing.space3),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 120),
+                        width: 54,
+                        height: 54,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: ZaytonaColors.surfaceCard,
+                          borderRadius: ZaytonaRadius.brMd,
+                          border: Border.all(
+                            color: error
+                                ? ZaytonaColors.red
+                                : focusNode.hasFocus &&
+                                      i == code.length.clamp(0, length - 1)
+                                ? ZaytonaColors.indigo
+                                : ZaytonaColors.navy,
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          i < code.length ? code[i] : '',
+                          style: const TextStyle(
+                            fontSize: ZaytonaType.fsTitle,
+                            fontWeight: ZaytonaType.fwBold,
+                            color: ZaytonaColors.textBody,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
+          Positioned.fill(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              onChanged: onChanged,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(length),
+              ],
+              showCursor: false,
+              style: const TextStyle(color: Colors.transparent),
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -30,11 +30,8 @@ class _OtpPageState extends State<OtpPage> {
   static const int _resendCooldownSeconds = 53;
   static const int _otpLength = 4;
 
-  final _controllers = List.generate(
-    _otpLength,
-    (_) => TextEditingController(),
-  );
-  final _focusNodes = List.generate(_otpLength, (_) => FocusNode());
+  final _controller = TextEditingController();
+  final _focusNode = FocusNode();
 
   int _secondsLeft = _resendCooldownSeconds;
   Timer? _timer;
@@ -49,12 +46,8 @@ class _OtpPageState extends State<OtpPage> {
   @override
   void dispose() {
     _timer?.cancel();
-    for (final c in _controllers) {
-      c.dispose();
-    }
-    for (final f in _focusNodes) {
-      f.dispose();
-    }
+    _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -71,17 +64,27 @@ class _OtpPageState extends State<OtpPage> {
     });
   }
 
-  String get _code => _controllers.map((c) => c.text).join();
+  String get _code => _controller.text;
 
-  void _onDigitChanged(int index, String value) {
-    if (value.isNotEmpty && index < _otpLength - 1)
-      _focusNodes[index + 1].requestFocus();
-    if (value.isEmpty && index > 0) _focusNodes[index - 1].requestFocus();
-    if (_code.length == _otpLength) _verify(context);
+  void _onCodeChanged(String value) {
+    setState(() {});
+
+    if (value.length == _otpLength) {
+      _verify(context);
+    }
   }
 
   void _verify(BuildContext context) {
-    context.read<OtpCubit>().verify(
+    final cubit = context.read<OtpCubit>();
+
+    if (_code.length != _otpLength ||
+        cubit.state is OtpVerifying ||
+        cubit.state is OtpResending ||
+        cubit.state is OtpVerified) {
+      return;
+    }
+
+    cubit.verify(
       phone: widget.args.phone,
       token: _code,
       email: widget.args.email,
@@ -89,7 +92,12 @@ class _OtpPageState extends State<OtpPage> {
   }
 
   void _onResendPressed(OtpState state) {
-    if (_secondsLeft > 0 || state is OtpResending) return;
+    if (_secondsLeft > 0 ||
+        state is OtpResending ||
+        state is OtpVerifying ||
+        state is OtpVerified) {
+      return;
+    }
     final channel = OtpChannel.values.firstWhere(
       (c) => c.name == _channel,
       orElse: () => OtpChannel.whatsapp,
@@ -135,25 +143,25 @@ class _OtpPageState extends State<OtpPage> {
           titleTrailing: const OtpEditNumberLink(),
           buttonLabel: l10n.otpConfirmAction,
           isLoading: state is OtpVerifying,
-          onButtonPressed: () => _verify(context),
+          onButtonPressed:
+              _code.length == _otpLength &&
+                  state is! OtpVerifying &&
+                  state is! OtpResending &&
+                  state is! OtpVerified
+              ? () => _verify(context)
+              : null,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < _otpLength; i++) ...[
-                      if (i > 0) SizedBox(width: ZaytonaSpacing.space3),
-                      ZaytonaOtpField(
-                        controller: _controllers[i],
-                        focusNode: _focusNodes[i],
-                        onChanged: (v) => _onDigitChanged(i, v),
-                        error: state is OtpError,
-                      ),
-                    ],
-                  ],
+              Center(
+                child: AutofillGroup(
+                  child: ZaytonaOtpInput(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    length: _otpLength,
+                    onChanged: _onCodeChanged,
+                    error: state is OtpError,
+                  ),
                 ),
               ),
               SizedBox(height: ZaytonaSpacing.space7),
