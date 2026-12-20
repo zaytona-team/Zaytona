@@ -36,6 +36,8 @@ class PushNotificationService {
   final NotificationRepository _repository;
   final LocalNotificationService _localNotifications;
 
+  StreamSubscription<String>? _tokenRefreshSubscription;
+
   // Firebase is configured for Android and iOS (see firebase_options.dart) —
   // no-op on other platforms rather than crash when touching
   // FirebaseMessaging.instance.
@@ -83,25 +85,47 @@ class PushNotificationService {
   /// only" would silently go stale.
   Future<void> registerCurrentDevice() async {
     if (!_firebaseAvailable) return;
-    final settings = await FirebaseMessaging.instance.requestPermission();
-    if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
-    final token = await FirebaseMessaging.instance.getToken();
-    if (token != null) {
-      await _repository.registerDevice(
-        fcmToken: token,
-        platform: _platform,
+    try {
+      if (!await hasActiveSession()) return;
+
+      final settings = await FirebaseMessaging.instance.requestPermission();
+
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        return;
+      }
+
+      final token = await FirebaseMessaging.instance.getToken().timeout(
+        const Duration(seconds: 5),
       );
-    }
 
-    // Fires whenever FCM rotates the token for this install — re-send it
-    // so the backend's copy never drifts from what's actually live.
-    FirebaseMessaging.instance.onTokenRefresh.listen(
-      (newToken) => _repository.registerDevice(
-        fcmToken: newToken,
-        platform: _platform,
-      ),
-    );
+      if (token != null && await hasActiveSession()) {
+        await _repository.registerDevice(fcmToken: token, platform: _platform);
+      }
+
+      if (!await hasActiveSession()) return;
+
+      _tokenRefreshSubscription ??= FirebaseMessaging.instance.onTokenRefresh
+          .listen(
+            (newToken) async {
+              try {
+                if (!await hasActiveSession()) return;
+
+                await _repository.registerDevice(
+                  fcmToken: newToken,
+                  platform: _platform,
+                );
+              } catch (e) {
+                debugPrint('Failed to register refreshed FCM token: $e');
+              }
+            },
+            onError: (Object error) {
+              debugPrint('FCM token refresh failed: $error');
+            },
+          );
+    } catch (e) {
+      debugPrint('Failed to register device: $e');
+    }
   }
 
   /// Call on logout — an fcm_token row left behind after sign-out would
@@ -112,14 +136,22 @@ class PushNotificationService {
   /// effort only — logout must never depend on this succeeding.
   Future<void> unregisterCurrentDevice() async {
     if (!_firebaseAvailable) return;
+
     try {
-      final token = await FirebaseMessaging.instance
-          .getToken()
-          .timeout(const Duration(seconds: 3));
-      if (token != null) await _repository.unregisterDevice(fcmToken: token);
-    } on Exception {
-      // Best effort — a stale fcm_token row is harmless compared to a
-      // logout button that never completes.
+      await _tokenRefreshSubscription?.cancel();
+      _tokenRefreshSubscription = null;
+
+      final token = await FirebaseMessaging.instance.getToken().timeout(
+        const Duration(seconds: 3),
+      );
+
+      if (token != null) {
+        await _repository
+            .unregisterDevice(fcmToken: token)
+            .timeout(const Duration(seconds: 3));
+      }
+    } catch (e) {
+      debugPrint('Failed to unregister device: $e');
     }
   }
 
@@ -137,10 +169,8 @@ class PushNotificationService {
     );
   }
 
-  void _handleTap(RemoteMessage message) => _openList(
-        message.data['list_id'],
-        groupId: message.data['group_id'],
-      );
+  void _handleTap(RemoteMessage message) =>
+      _openList(message.data['list_id'], groupId: message.data['group_id']);
 
   void _openList(String? listId, {String? groupId}) {
     if (listId == null || groupId == null) return;

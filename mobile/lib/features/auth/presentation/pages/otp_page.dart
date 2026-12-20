@@ -15,6 +15,7 @@ import '../widgets/auth_page_template.dart';
 import '../widgets/otp_channel_picker.dart';
 import '../widgets/otp_header.dart';
 import '../widgets/otp_resend_row.dart';
+import '../../../../core/notifications/push_notification_service.dart';
 
 class OtpPage extends StatefulWidget {
   final OtpArgs args;
@@ -29,7 +30,10 @@ class _OtpPageState extends State<OtpPage> {
   static const int _resendCooldownSeconds = 53;
   static const int _otpLength = 4;
 
-  final _controllers = List.generate(_otpLength, (_) => TextEditingController());
+  final _controllers = List.generate(
+    _otpLength,
+    (_) => TextEditingController(),
+  );
   final _focusNodes = List.generate(_otpLength, (_) => FocusNode());
 
   int _secondsLeft = _resendCooldownSeconds;
@@ -70,13 +74,18 @@ class _OtpPageState extends State<OtpPage> {
   String get _code => _controllers.map((c) => c.text).join();
 
   void _onDigitChanged(int index, String value) {
-    if (value.isNotEmpty && index < _otpLength - 1) _focusNodes[index + 1].requestFocus();
+    if (value.isNotEmpty && index < _otpLength - 1)
+      _focusNodes[index + 1].requestFocus();
     if (value.isEmpty && index > 0) _focusNodes[index - 1].requestFocus();
     if (_code.length == _otpLength) _verify(context);
   }
 
   void _verify(BuildContext context) {
-    context.read<OtpCubit>().verify(phone: widget.args.phone, token: _code, email: widget.args.email);
+    context.read<OtpCubit>().verify(
+      phone: widget.args.phone,
+      token: _code,
+      email: widget.args.email,
+    );
   }
 
   void _onResendPressed(OtpState state) {
@@ -96,25 +105,33 @@ class _OtpPageState extends State<OtpPage> {
     return BlocConsumer<OtpCubit, OtpState>(
       listener: (context, state) {
         if (state is OtpVerified) {
-          // A fresh login/signup won't hit main.dart's cold-start connect
-          // gate — this is the only place a first-ever session starts the
-          // socket, so it has to happen here too.
           unawaited(sl<SocketService>().connect());
+
+          unawaited(sl<PushNotificationService>().registerCurrentDevice());
+
           context.go(
-            widget.args.purpose == OtpPurpose.registration ? '/onboarding/avatar' : '/home',
+            widget.args.purpose == OtpPurpose.registration
+                ? '/onboarding/avatar'
+                : '/home',
             extra: state.firstName,
           );
         } else if (state is OtpResent) {
           _startCountdown();
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.otpResent)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.otpResent)));
         } else if (state is OtpError) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       builder: (context, state) {
         return AuthPageTemplate(
           title: l10n.otpTitle,
-          subtitle: l10n.otpSubtitleWhatsapp(LoginValidator.maskPhone(widget.args.phone)),
+          subtitle: l10n.otpSubtitleWhatsapp(
+            LoginValidator.maskPhone(widget.args.phone),
+          ),
           titleTrailing: const OtpEditNumberLink(),
           buttonLabel: l10n.otpConfirmAction,
           isLoading: state is OtpVerifying,
