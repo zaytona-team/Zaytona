@@ -956,6 +956,11 @@
   "languageLabel": "اللغة",
   "notificationsLabel": "الإشعارات",
   "enableAction": "تفعيل",
+  "notificationPermissionTitle": "تفعيل الإشعارات",
+  "notificationPermissionBody": "فعّل الإشعارات ليصلك كل جديد عن قوائم التسوق والتذكيرات.",
+  "notificationNotNowAction": "ليس الآن",
+  "welcomeNotificationTitle": "أهلًا بك في زيتونة",
+  "welcomeNotificationBody": "سعداء بانضمامك إلينا!",
   "disableAction": "إيقاف",
 
   "aboutTitle": "عن التطبيق",

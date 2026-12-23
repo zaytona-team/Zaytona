@@ -831,6 +831,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enableAction => 'تفعيل';
 
   @override
+  String get notificationPermissionTitle => 'تفعيل الإشعارات';
+
+  @override
+  String get notificationPermissionBody => 'فعّل الإشعارات ليصلك كل جديد عن قوائم التسوق والتذكيرات.';
+
+  @override
+  String get notificationNotNowAction => 'ليس الآن';
+
+  @override
+  String get welcomeNotificationTitle => 'أهلًا بك في زيتونة';
+
+  @override
+  String get welcomeNotificationBody => 'سعداء بانضمامك إلينا!';
+
+  @override
   String get disableAction => 'إيقاف';
 
   @override

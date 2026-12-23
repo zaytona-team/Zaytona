@@ -385,6 +385,11 @@
   "headingToStoreSent": "Alert sent ✓ You're heading to the store now — happy shopping!",
   "notificationsLabel": "Notifications",
   "enableAction": "Enable",
+  "notificationPermissionTitle": "Enable notifications",
+  "notificationPermissionBody": "Enable notifications to receive shopping list updates and reminders.",
+  "notificationNotNowAction": "Not now",
+  "welcomeNotificationTitle": "Welcome to Zaytona",
+  "welcomeNotificationBody": "Glad to have you here!",
   "disableAction": "Disable",
 
   "aboutTitle": "About",

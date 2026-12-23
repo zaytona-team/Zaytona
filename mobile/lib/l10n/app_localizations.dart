@@ -1565,6 +1565,36 @@ abstract class AppLocalizations {
   /// **'Enable'**
   String get enableAction;
 
+  /// No description provided for @notificationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationPermissionTitle;
+
+  /// No description provided for @notificationPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications to receive shopping list updates and reminders.'**
+  String get notificationPermissionBody;
+
+  /// No description provided for @notificationNotNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationNotNowAction;
+
+  /// No description provided for @welcomeNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Zaytona'**
+  String get welcomeNotificationTitle;
+
+  /// No description provided for @welcomeNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Glad to have you here!'**
+  String get welcomeNotificationBody;
+
   /// No description provided for @disableAction.
   ///
   /// In en, this message translates to:

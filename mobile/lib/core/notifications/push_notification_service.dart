@@ -89,9 +89,10 @@ class PushNotificationService {
     try {
       if (!await hasActiveSession()) return;
 
-      final settings = await FirebaseMessaging.instance.requestPermission();
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
 
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      if (settings.authorizationStatus != AuthorizationStatus.authorized &&
+          settings.authorizationStatus != AuthorizationStatus.provisional) {
         return;
       }
 

@@ -41,11 +41,6 @@ Future<void> main() async {
     () async {
       try {
         await localNotifications.init().timeout(const Duration(seconds: 5));
-        await localNotifications.requestPermission();
-        unawaited(localNotifications.show(
-          title: 'Welcome to Zaytona',
-          body: 'Glad to have you here!',
-        ));
       } catch (e, st) {
         debugPrint('Local notification setup failed, continuing without it: $e\n$st');
       }

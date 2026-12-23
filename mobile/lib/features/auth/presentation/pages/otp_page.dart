@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,8 @@ import '../widgets/auth_page_template.dart';
 import '../widgets/otp_channel_picker.dart';
 import '../widgets/otp_header.dart';
 import '../widgets/otp_resend_row.dart';
+import '../../../../core/notifications/local_notification_service.dart';
+import '../../../../core/notifications/notification_onboarding_service.dart';
 import '../../../../core/notifications/push_notification_service.dart';
 
 class OtpPage extends StatefulWidget {
@@ -105,17 +108,70 @@ class _OtpPageState extends State<OtpPage> {
     context.read<OtpCubit>().resend(widget.args.phone, channel: channel);
   }
 
+  Future<void> _handleNotifications() async {
+    try {
+      final l10n = AppLocalizations.of(context)!;
+      final localNotifications = sl<LocalNotificationService>();
+
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
+
+      if (!mounted) return;
+
+      bool granted =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+
+      if (!granted) {
+        final shouldEnable = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.notificationPermissionTitle),
+            content: Text(l10n.notificationPermissionBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.notificationNotNowAction),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.enableAction),
+              ),
+            ],
+          ),
+        );
+
+        if (!mounted || shouldEnable != true) return;
+
+        granted = await localNotifications.requestPermission();
+      }
+
+      if (!mounted || !granted) return;
+
+      unawaited(sl<PushNotificationService>().registerCurrentDevice());
+
+      await sl<NotificationOnboardingService>().showWelcomeOnce(
+        title: l10n.welcomeNotificationTitle,
+        body: l10n.welcomeNotificationBody,
+      );
+    } catch (e) {
+      debugPrint('Notification onboarding failed: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasEmail = widget.args.email != null && widget.args.email!.isNotEmpty;
 
     return BlocConsumer<OtpCubit, OtpState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state is OtpVerified) {
           unawaited(sl<SocketService>().connect());
 
-          unawaited(sl<PushNotificationService>().registerCurrentDevice());
+          await _handleNotifications();
+
+          if (!context.mounted) return;
 
           context.go(
             widget.args.purpose == OtpPurpose.registration

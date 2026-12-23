@@ -812,6 +812,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enableAction => 'Enable';
 
   @override
+  String get notificationPermissionTitle => 'Enable notifications';
+
+  @override
+  String get notificationPermissionBody => 'Enable notifications to receive shopping list updates and reminders.';
+
+  @override
+  String get notificationNotNowAction => 'Not now';
+
+  @override
+  String get welcomeNotificationTitle => 'Welcome to Zaytona';
+
+  @override
+  String get welcomeNotificationBody => 'Glad to have you here!';
+
+  @override
   String get disableAction => 'Disable';
 
   @override

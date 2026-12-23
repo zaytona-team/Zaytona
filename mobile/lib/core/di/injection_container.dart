@@ -4,6 +4,7 @@ import '../network/network_client.dart';
 import '../network/token_storage.dart';
 import '../../features/items/data/category_registry.dart';
 import '../notifications/local_notification_service.dart';
+import '../notifications/notification_onboarding_service.dart';
 import '../notifications/push_notification_service.dart';
 import '../realtime/socket_service.dart';
 
@@ -189,6 +190,7 @@ sl.registerLazySingleton(() => ListGroupsCubit(sl(), sl()));
   // wants to show a notification (FCM foreground banners, a reminder, a
   // confirmation) goes through this single instance.
   sl.registerLazySingleton(LocalNotificationService.new);
+  sl.registerLazySingleton(() => NotificationOnboardingService(sl()));
 
   // FCM push delivery — separate from the send-side cubit above, this is
   // the receive side (permission, token, register/unregister, tap nav).
