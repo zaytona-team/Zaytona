@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zaytona_design_system/zaytona_design_system.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../router.dart';
 import '../../../lists/presentation/cubit/lists/group_lists_cubit.dart';
 import '../../../lists/presentation/pages/create_list_sheet.dart';
 import '../cubit/groups/get_group_cubit.dart';
@@ -11,6 +10,7 @@ import '../widgets/app_drawer.dart';
 import '../widgets/group_card.dart';
 import '../widgets/group_header.dart';
 import '../widgets/group_lists_section.dart';
+import 'package:go_router/go_router.dart';
 
 // "Group View" — detail screen for a single group (Screen 4 mockup).
 class GroupView extends StatelessWidget {
@@ -21,6 +21,7 @@ class GroupView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
+      key: ValueKey(groupId),
       providers: [
         BlocProvider(create: (_) => sl<GetGroupCubit>()..load(groupId)),
         BlocProvider(create: (_) => sl<GroupListsCubit>()..load(groupId)),
@@ -39,36 +40,8 @@ class _GroupDetailView extends StatefulWidget {
   State<_GroupDetailView> createState() => _GroupDetailViewState();
 }
 
-class _GroupDetailViewState extends State<_GroupDetailView> with RouteAware {
+class _GroupDetailViewState extends State<_GroupDetailView> {
   String get groupId => widget.groupId;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route is PageRoute) routeObserver.subscribe(this, route);
-  }
-
-  @override
-  void dispose() {
-    routeObserver.unsubscribe(this);
-    super.dispose();
-  }
-
-  // Fires when a route pushed on top of this one (e.g. list detail, Buying
-  // View) is popped OR go_router replaces the stack back down to this
-  // route (e.g. Buying View's "trip complete" uses context.go, which
-  // bypasses a plain pop) — either way, list summaries may be stale.
-  @override
-  void didPopNext() {
-    _refresh();
-  }
-
-  void _refresh() {
-    if (!mounted) return;
-    context.read<GetGroupCubit>().load(groupId);
-    context.read<GroupListsCubit>().load(groupId);
-  }
 
   Future<void> _openCreateListSheet(BuildContext context) async {
     final cubit = context.read<GroupListsCubit>();
@@ -78,8 +51,8 @@ class _GroupDetailViewState extends State<_GroupDetailView> with RouteAware {
       backgroundColor: Colors.transparent,
       builder: (_) => CreateListSheet(groupId: groupId),
     );
-    if (created == true) {
-      cubit.load(groupId);
+    if (created == true && mounted && !cubit.isClosed) {
+      await cubit.load(groupId, force: true);
     }
   }
 
@@ -105,10 +78,16 @@ class _GroupDetailViewState extends State<_GroupDetailView> with RouteAware {
         body: Directionality(
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           child: SafeArea(
-            child: BlocBuilder<GetGroupCubit, GetGroupState>(
+            child: BlocConsumer<GetGroupCubit, GetGroupState>(
+              listener: (context, state) {
+                if (state is GetGroupClosed) {
+                  context.go('/home');
+                }
+              },
               builder: (context, state) => switch (state) {
                 GetGroupInitial() ||
-                GetGroupLoading() => const Center(child: ZaytonaSpinningLogo()),
+                GetGroupLoading() ||
+                GetGroupClosed() => const Center(child: ZaytonaSpinningLogo()),
                 GetGroupError(:final message) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -129,12 +108,17 @@ class _GroupDetailViewState extends State<_GroupDetailView> with RouteAware {
                 GetGroupLoaded(:final group, :final members) =>
                   ZaytonaRefreshIndicator(
                     onRefresh: () => Future.wait([
-                      context.read<GetGroupCubit>().load(groupId),
-                      context.read<GroupListsCubit>().load(groupId),
+                      context.read<GetGroupCubit>().load(groupId, force: true),
+                      context.read<GroupListsCubit>().load(
+                        groupId,
+                        force: true,
+                      ),
                     ]),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: ZaytonaSpacing.space6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ZaytonaSpacing.space6,
+                      ),
                       children: [
                         const SizedBox(height: ZaytonaSpacing.space6),
                         GroupViewHeader(groupId: groupId),

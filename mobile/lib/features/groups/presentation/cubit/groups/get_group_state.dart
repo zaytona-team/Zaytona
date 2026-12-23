@@ -16,3 +16,5 @@ final class GetGroupError extends GetGroupState {
   GetGroupError(this.message);
   final String message;
 }
+
+final class GetGroupClosed extends GetGroupState {}

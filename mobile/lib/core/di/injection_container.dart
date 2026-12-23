@@ -145,12 +145,11 @@ Future<void> setupLocator() async {
   sl.registerLazySingleton(() => LeaveGroupUseCase(sl()));
   sl.registerLazySingleton(() => DeleteGroupUseCase(sl()));
 
-sl.registerLazySingleton(() => ListGroupsCubit(sl(), sl()));
+  sl.registerLazySingleton(() => ListGroupsCubit(sl(), sl()));
   sl.registerFactory(() => CreateGroupCubit(sl(), sl()));
   sl.registerFactory(() => JoinGroupCubit(sl(), sl()));
-  sl.registerFactory(() => GetGroupCubit(sl(), sl()));
-  sl.registerFactory(
-      () => GroupSettingsCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()));
+  sl.registerFactory(() => GetGroupCubit(sl(), sl(), sl()));
+  sl.registerFactory(() => GroupSettingsCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()));
 
   // ── Lists feature ─────────────────────────────────────────────────────
   sl.registerLazySingleton(() => CreateListUseCase(sl()));

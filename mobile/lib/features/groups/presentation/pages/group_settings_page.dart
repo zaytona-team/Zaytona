@@ -6,17 +6,25 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/network/token_storage.dart';
 import '../cubit/groups/group_settings_cubit.dart';
 import '../widgets/group_settings_body.dart';
+import '../cubit/groups/get_group_cubit.dart';
 
 // Group settings (prototype: AdminSettings, screens-more.jsx 298+).
 class GroupSettingsPage extends StatelessWidget {
   final String groupId;
+  final GetGroupLoaded? initialData;
 
-  const GroupSettingsPage({super.key, required this.groupId});
+  const GroupSettingsPage({super.key, required this.groupId, this.initialData});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<GroupSettingsCubit>()..load(groupId),
+      key: ValueKey(groupId),
+      create: (_) => sl<GroupSettingsCubit>()
+        ..initialize(
+          groupId: groupId,
+          group: initialData?.group,
+          members: initialData?.members ?? const [],
+        ),
       child: const _GroupSettingsView(),
     );
   }
@@ -47,9 +55,9 @@ class _GroupSettingsViewState extends State<_GroupSettingsView> {
         if (state is GroupSettingsClosed) {
           context.go('/home');
         } else if (state is GroupSettingsLoaded && state.actionError != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.actionError!)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.actionError!)));
         }
       },
       builder: (context, state) {
@@ -59,15 +67,16 @@ class _GroupSettingsViewState extends State<_GroupSettingsView> {
             child: switch (state) {
               GroupSettingsInitial() ||
               GroupSettingsLoading() ||
-              GroupSettingsClosed() =>
-                const Center(child: ZaytonaSpinningLogo()),
+              GroupSettingsClosed() => const Center(
+                child: ZaytonaSpinningLogo(),
+              ),
               GroupSettingsError(:final message) => Center(
-                  child: Text(message, style: ZaytonaType.bodySm),
-                ),
+                child: Text(message, style: ZaytonaType.bodySm),
+              ),
               GroupSettingsLoaded() => GroupSettingsBody(
-                  state: state,
-                  currentUserId: _currentUserId,
-                ),
+                state: state,
+                currentUserId: _currentUserId,
+              ),
             },
           ),
         );

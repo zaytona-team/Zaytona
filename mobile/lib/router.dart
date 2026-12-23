@@ -25,6 +25,7 @@ import 'features/items/presentation/pages/list_detail_page.dart';
 import 'features/settings/presentation/pages/settings_page.dart';
 import 'package:zaytona_design_system/zaytona_design_system.dart';
 import 'design_system/gallery_page.dart';
+import 'features/groups/presentation/cubit/groups/get_group_cubit.dart';
 
 /// Paths reachable without a session — everything else requires a token.
 bool _isPublicPath(String path) {
@@ -170,6 +171,9 @@ final appRouter = GoRouter(
               path: 'settings',
               builder: (context, state) => GroupSettingsPage(
                 groupId: state.pathParameters['groupId']!,
+                initialData: state.extra is GetGroupLoaded
+                    ? state.extra as GetGroupLoaded
+                    : null,
               ),
             ),
             GoRoute(
