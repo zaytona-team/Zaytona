@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:zaytona_design_system/zaytona_design_system.dart';
 import 'core/di/injection_container.dart';
@@ -21,10 +22,13 @@ Future<void> main() async {
   // Firebase is configured for Android and iOS (see firebase_options.dart) —
   // skip init on every other platform (web, desktop) rather than crash at
   // boot on a target DefaultFirebaseOptions.currentPlatform doesn't cover.
-  final firebaseAvailable = defaultTargetPlatform == TargetPlatform.android ||
+  final firebaseAvailable =
+      defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
   if (firebaseAvailable) {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     // Must be registered before runApp — this is what lets Android wake the
     // app to run firebaseMessagingBackgroundHandler while it's terminated.
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
@@ -42,14 +46,20 @@ Future<void> main() async {
       try {
         await localNotifications.init().timeout(const Duration(seconds: 5));
       } catch (e, st) {
-        debugPrint('Local notification setup failed, continuing without it: $e\n$st');
+        debugPrint(
+          'Local notification setup failed, continuing without it: $e\n$st',
+        );
       }
     }(),
     () async {
       try {
-        await pushService.initForegroundHandling().timeout(const Duration(seconds: 5));
+        await pushService.initForegroundHandling().timeout(
+          const Duration(seconds: 5),
+        );
       } catch (e, st) {
-        debugPrint('Push notification setup failed, continuing without it: $e\n$st');
+        debugPrint(
+          'Push notification setup failed, continuing without it: $e\n$st',
+        );
       }
     }(),
   ]);
@@ -76,14 +86,72 @@ class ZaytonaApp extends StatefulWidget {
 }
 
 class _ZaytonaAppState extends State<ZaytonaApp> with WidgetsBindingObserver {
+  final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  final List<StreamSubscription<Map<String, dynamic>>> _tripAlertSubscriptions =
+      [];
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _subscribeToTripAlerts();
+  }
+
+  void _subscribeToTripAlerts() {
+    final socketService = sl<SocketService>();
+
+    _tripAlertSubscriptions.add(
+      socketService.on('trip.heading_out').listen((data) {
+        _showTripAlert(isHeadingOut: true);
+      }),
+    );
+
+    _tripAlertSubscriptions.add(
+      socketService.on('trip.asked').listen((data) {
+        _showTripAlert(isHeadingOut: false);
+      }),
+    );
+  }
+
+  void _showTripAlert({required bool isHeadingOut}) {
+    if (!mounted) return;
+
+    final messenger = _scaffoldMessengerKey.currentState;
+    if (messenger == null) return;
+
+    final isArabic = sl<LocaleController>().value.languageCode == 'ar';
+
+    final message = isHeadingOut
+        ? (isArabic
+              ? 'المشتري في طريقه للتسوق'
+              : 'The buyer is heading out to shop')
+        : (isArabic
+              ? 'المشتري لديه سؤال لك'
+              : 'The buyer has a question for you');
+
+    messenger.showMaterialBanner(
+      MaterialBanner(
+        content: Text(message),
+        leading: const Icon(Icons.shopping_cart_outlined),
+        actions: [
+          TextButton(
+            onPressed: () {
+              messenger.hideCurrentMaterialBanner();
+            },
+            child: Text(isArabic ? 'إغلاق' : 'Dismiss'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void dispose() {
+    for (final subscription in _tripAlertSubscriptions) {
+      unawaited(subscription.cancel());
+    }
+
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -112,6 +180,7 @@ class _ZaytonaAppState extends State<ZaytonaApp> with WidgetsBindingObserver {
         // en → LTR); we only swap the base font to match the script.
         final isArabic = locale.languageCode == 'ar';
         return MaterialApp.router(
+          scaffoldMessengerKey: _scaffoldMessengerKey,
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           locale: locale,
