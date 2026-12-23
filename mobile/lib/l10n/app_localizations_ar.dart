@@ -64,7 +64,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String listItemCount(int count) {
-    return '$count عنصر';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر',
+      many: '$count عنصرًا',
+      few: '$count عناصر',
+      two: 'عنصران',
+      one: 'عنصر واحد',
+      zero: 'لا توجد عناصر',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -194,7 +204,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String memberCount(int count) {
-    return '$count أفراد';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فرد',
+      many: '$count فردًا',
+      few: '$count أفراد',
+      two: 'فردان',
+      one: 'فرد واحد',
+    );
+    return '$_temp0';
   }
 
   @override

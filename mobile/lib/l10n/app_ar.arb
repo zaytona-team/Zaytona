@@ -70,7 +70,7 @@
   "@listCompletedBadge": {
     "description": "Badge on a completed shopping list card"
   },
-  "listItemCount": "{count} عنصر",
+  "listItemCount": "{count, plural, =0{لا توجد عناصر} =1{عنصر واحد} =2{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}",
   "@listItemCount": {
     "description": "Item count line on a list card",
     "placeholders": {
@@ -227,7 +227,7 @@
   "@drawerSettings": {
     "description": "Drawer entry: settings & account"
   },
-  "memberCount": "{count} أفراد",
+  "memberCount": "{count, plural, =1{فرد واحد} =2{فردان} few{{count} أفراد} many{{count} فردًا} other{{count} فرد}}",
   "@memberCount": {
     "description": "Member count under a group name in the drawer",
     "placeholders": {
