@@ -45,7 +45,11 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         if (state is LoginOtpRequired) {
           context.push(
             '/otp',
-            extra: OtpArgs(phone: state.phone, purpose: OtpPurpose.login),
+            extra: OtpArgs(
+              phone: state.phone,
+              purpose: OtpPurpose.login,
+              otpMethod: state.otpMethod,
+            ),
           );
         } else if (state is LoginError) {
           ScaffoldMessenger.of(context).showSnackBar(

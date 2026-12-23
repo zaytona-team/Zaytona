@@ -6,8 +6,11 @@ import '../repositories/auth_repository.dart';
 class ResendOtpUseCase {
   ResendOtpUseCase(this._repository);
   final AuthRepository _repository;
-
-  Future<Result<Failure, void>> call(String phone, {OtpChannel channel = OtpChannel.whatsapp}) {
+  
+  Future<Result<Failure, String?>> call(
+    String phone, {
+    OtpChannel channel = OtpChannel.whatsapp,
+  }) {
     return _repository.resendOtp(phone, channel: channel);
   }
 }

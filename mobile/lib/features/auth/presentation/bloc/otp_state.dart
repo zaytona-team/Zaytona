@@ -13,7 +13,11 @@ final class OtpVerified extends OtpState {
 
 final class OtpResending extends OtpState {}
 
-final class OtpResent extends OtpState {}
+final class OtpResent extends OtpState {
+  OtpResent({this.otpMethod});
+
+  final String? otpMethod;
+}
 
 final class OtpError extends OtpState {
   OtpError(this.message);

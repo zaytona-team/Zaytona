@@ -47,11 +47,13 @@ class OtpArgs {
     required this.phone,
     required this.purpose,
     this.email,
+    this.otpMethod,
   });
 
   final String phone;
   final OtpPurpose purpose;
   final String? email;
+  final String? otpMethod;
 }
 
 final appRouter = GoRouter(

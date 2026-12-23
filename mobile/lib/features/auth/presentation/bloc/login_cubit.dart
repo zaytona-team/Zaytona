@@ -8,8 +8,12 @@ part 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
   LoginCubit({LoginUseCase? loginUseCase})
-      : _loginUseCase = loginUseCase ?? LoginUseCase(AuthRepositoryImpl(AuthRemoteDataSource(NetworkClient.instance))),
-        super(LoginInitial());
+    : _loginUseCase =
+          loginUseCase ??
+          LoginUseCase(
+            AuthRepositoryImpl(AuthRemoteDataSource(NetworkClient.instance)),
+          ),
+      super(LoginInitial());
 
   final LoginUseCase _loginUseCase;
 
@@ -18,7 +22,9 @@ class LoginCubit extends Cubit<LoginState> {
     final result = await _loginUseCase(identifier);
     result.fold(
       (failure) => emit(LoginError(failure.message)),
-      (phone) => emit(LoginOtpRequired(phone)),
+      (loginResult) => emit(
+        LoginOtpRequired(loginResult.phone, otpMethod: loginResult.otpMethod),
+      ),
     );
   }
 }

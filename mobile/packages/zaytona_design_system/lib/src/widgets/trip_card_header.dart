@@ -13,6 +13,7 @@ class TripCardHeader extends StatelessWidget {
     this.date,
     this.count,
     this.countLabel = 'items',
+    this.countText,
   });
 
   final Widget? buyer;
@@ -20,6 +21,7 @@ class TripCardHeader extends StatelessWidget {
   final String? date;
   final int? count;
   final String countLabel;
+  final String? countText;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +71,7 @@ class TripCardHeader extends StatelessWidget {
               borderRadius: ZaytonaRadius.brPill,
             ),
             child: Text(
-              '$count $countLabel',
+              countText ?? '$count $countLabel',
               style: const TextStyle(
                 fontFamily: ZaytonaType.fontDisplay,
                 fontFamilyFallback: [ZaytonaType.fontBody],

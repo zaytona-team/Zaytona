@@ -148,6 +148,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String otpSubtitleSms(String phone) {
+    return 'أرسلنا رمزًا مكونًا من ٤ أرقام إلى $phone عبر رسالة نصية';
+  }
+
+  @override
   String otpResendCountdown(int seconds) {
     return 'إعادة الإرسال خلال $seconds ثانية';
   }
@@ -901,4 +906,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get completeNameFields => 'أكملي الاسم الأول واسم العائلة';
+
+  @override
+  String get unitPcs => 'قطعة';
+
+  @override
+  String get unitKg => 'كجم';
+
+  @override
+  String get unitG => 'جم';
+
+  @override
+  String get unitL => 'لتر';
+
+  @override
+  String get unitMl => 'مل';
+
+  @override
+  String get unitPack => 'عبوة';
+
+  @override
+  String get unitBox => 'صندوق';
+
+  @override
+  String get unitBottle => 'زجاجة';
 }

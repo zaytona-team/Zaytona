@@ -17,6 +17,7 @@ class ZaytonaTripCard extends StatefulWidget {
     this.date,
     this.count,
     this.countLabel = 'items',
+    this.countText,
     this.items = const [],
     this.collapsedCount = 3,
     this.viewMoreLabel = 'View more',
@@ -29,6 +30,7 @@ class ZaytonaTripCard extends StatefulWidget {
   final String? date;
   final int? count;
   final String countLabel;
+  final String? countText;
   final List<String> items;
   final int collapsedCount;
   final String viewMoreLabel;
@@ -66,6 +68,7 @@ class _ZaytonaTripCardState extends State<ZaytonaTripCard> {
             date: widget.date,
             count: widget.count,
             countLabel: widget.countLabel,
+            countText: widget.countText,
           ),
           if (widget.items.isNotEmpty) ...[
             const SizedBox(height: 13),

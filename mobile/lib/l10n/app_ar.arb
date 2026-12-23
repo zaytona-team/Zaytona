@@ -164,6 +164,12 @@
       "phone": {"type": "String"}
     }
   },
+  "otpSubtitleSms": "أرسلنا رمزًا مكونًا من ٤ أرقام إلى {phone} عبر رسالة نصية",
+  "@otpSubtitleSms": {
+    "placeholders": {
+      "phone": {"type": "String"}
+    }
+  },
   "otpResendCountdown": "إعادة الإرسال خلال {seconds} ثانية",
   "@otpResendCountdown": {
     "description": "Countdown before resend becomes available",
@@ -981,5 +987,13 @@
   "chooseAvatarLabel": "اختر صورتك",
   "avatarsUnavailable": "تعذر تحميل الصور",
   "saveChangesError": "تعذر حفظ التغييرات",
-  "completeNameFields": "أكملي الاسم الأول واسم العائلة"
+  "completeNameFields": "أكملي الاسم الأول واسم العائلة",
+  "unitPcs": "قطعة",
+  "unitKg": "كجم",
+  "unitG": "جم",
+  "unitL": "لتر",
+  "unitMl": "مل",
+  "unitPack": "عبوة",
+  "unitBox": "صندوق",
+  "unitBottle": "زجاجة"
 }

@@ -138,6 +138,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String otpSubtitleSms(String phone) {
+    return 'We sent a 4-digit code to $phone via SMS';
+  }
+
+  @override
   String otpResendCountdown(int seconds) {
     return 'Resend in $seconds seconds';
   }
@@ -882,4 +887,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completeNameFields => 'Complete your first and last name';
+
+  @override
+  String get unitPcs => 'pcs';
+
+  @override
+  String get unitKg => 'kg';
+
+  @override
+  String get unitG => 'g';
+
+  @override
+  String get unitL => 'L';
+
+  @override
+  String get unitMl => 'ml';
+
+  @override
+  String get unitPack => 'pack';
+
+  @override
+  String get unitBox => 'box';
+
+  @override
+  String get unitBottle => 'bottle';
 }

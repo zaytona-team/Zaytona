@@ -70,7 +70,7 @@ class OtpCubit extends Cubit<OtpState> {
 
     result.fold(
       (failure) => emit(OtpError(failure.message)),
-      (_) => emit(OtpResent()),
+      (otpMethod) => emit(OtpResent(otpMethod: otpMethod)),
     );
   }
 }

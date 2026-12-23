@@ -184,6 +184,8 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _buildTripCard(BuildContext context, TripHistoryEntry trip) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: ZaytonaSpacing.space4),
       child: ZaytonaTripCard(
@@ -199,6 +201,7 @@ class _HistoryPageState extends State<HistoryPage> {
               ).formatShortDate(trip.completedAt!)
             : '',
         count: trip.itemCount,
+        countText: l10n.listItemCount(trip.itemCount),
         items: [for (final item in trip.items) item.name],
       ),
     );

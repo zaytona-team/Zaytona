@@ -39,10 +39,12 @@ class _OtpPageState extends State<OtpPage> {
   int _secondsLeft = _resendCooldownSeconds;
   Timer? _timer;
   String _channel = 'whatsapp';
+  String? _otpMethod;
 
   @override
   void initState() {
     super.initState();
+    _otpMethod = widget.args.otpMethod;
     _startCountdown();
   }
 
@@ -163,6 +165,13 @@ class _OtpPageState extends State<OtpPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasEmail = widget.args.email != null && widget.args.email!.isNotEmpty;
+    final maskedPhone = LoginValidator.maskPhone(widget.args.phone);
+
+    final subtitle = switch (_otpMethod?.toLowerCase()) {
+      'whatsapp' => l10n.otpSubtitleWhatsapp(maskedPhone),
+      'sms' => l10n.otpSubtitleSms(maskedPhone),
+      _ => l10n.otpSubtitle(maskedPhone),
+    };
 
     return BlocConsumer<OtpCubit, OtpState>(
       listener: (context, state) async {
@@ -180,6 +189,9 @@ class _OtpPageState extends State<OtpPage> {
             extra: state.firstName,
           );
         } else if (state is OtpResent) {
+          setState(() {
+            _otpMethod = state.otpMethod;
+          });
           _startCountdown();
           ScaffoldMessenger.of(
             context,
@@ -193,9 +205,7 @@ class _OtpPageState extends State<OtpPage> {
       builder: (context, state) {
         return AuthPageTemplate(
           title: l10n.otpTitle,
-          subtitle: l10n.otpSubtitleWhatsapp(
-            LoginValidator.maskPhone(widget.args.phone),
-          ),
+          subtitle: subtitle,
           titleTrailing: const OtpEditNumberLink(),
           buttonLabel: l10n.otpConfirmAction,
           isLoading: state is OtpVerifying,

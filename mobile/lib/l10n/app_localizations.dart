@@ -341,6 +341,12 @@ abstract class AppLocalizations {
   /// **'We sent a 4-digit code to {phone} via WhatsApp'**
   String otpSubtitleWhatsapp(String phone);
 
+  /// No description provided for @otpSubtitleSms.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 4-digit code to {phone} via SMS'**
+  String otpSubtitleSms(String phone);
+
   /// No description provided for @otpResendCountdown.
   ///
   /// In en, this message translates to:
@@ -1708,6 +1714,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete your first and last name'**
   String get completeNameFields;
+
+  /// No description provided for @unitPcs.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get unitPcs;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get unitKg;
+
+  /// No description provided for @unitG.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get unitG;
+
+  /// No description provided for @unitL.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get unitL;
+
+  /// No description provided for @unitMl.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get unitMl;
+
+  /// No description provided for @unitPack.
+  ///
+  /// In en, this message translates to:
+  /// **'pack'**
+  String get unitPack;
+
+  /// No description provided for @unitBox.
+  ///
+  /// In en, this message translates to:
+  /// **'box'**
+  String get unitBox;
+
+  /// No description provided for @unitBottle.
+  ///
+  /// In en, this message translates to:
+  /// **'bottle'**
+  String get unitBottle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

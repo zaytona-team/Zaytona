@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/category_registry.dart';
 import '../../domain/entities/list_item.dart';
 import '../cubit/items/list_items_cubit.dart';
+import '../../domain/entities/item_unit.dart';
 
 /// Check row — the ONLY interactive element in buying mode. Uses
 /// [ZaytonaItemTile] for layout parity with list view/catalog (photo/brand/
@@ -22,6 +23,23 @@ class BuyingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final done = item.isBought;
+    final unit = ItemUnit.values
+        .where(
+          (value) => value.apiValue.toLowerCase() == item.unit.toLowerCase(),
+        )
+        .firstOrNull;
+
+    final unitLabel = switch (unit) {
+      ItemUnit.pcs => l10n.unitPcs,
+      ItemUnit.kg => l10n.unitKg,
+      ItemUnit.g => l10n.unitG,
+      ItemUnit.l => l10n.unitL,
+      ItemUnit.ml => l10n.unitMl,
+      ItemUnit.pack => l10n.unitPack,
+      ItemUnit.box => l10n.unitBox,
+      ItemUnit.bottle => l10n.unitBottle,
+      null => item.unit,
+    };
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 150),
@@ -31,8 +49,8 @@ class BuyingRow extends StatelessWidget {
         title: item.name,
         subtitle: item.brand,
         footer: item.notes?.isNotEmpty ?? false
-            ? '${item.notes} · ${item.quantity.round()} ${item.unit}'
-            : '${item.quantity.round()} ${item.unit}',
+            ? '${item.notes} · ${item.quantity.round()} $unitLabel'
+            : '${item.quantity.round()} $unitLabel',
         imageUrl: item.imageUrl,
         fallbackImage: AssetImage(
           sl<CategoryRegistry>().slugFor(item.categoryId).assetPath,
@@ -61,7 +79,11 @@ class BuyingRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: done
-                    ? const Icon(Icons.check, size: 16, color: ZaytonaColors.navy)
+                    ? const Icon(
+                        Icons.check,
+                        size: 16,
+                        color: ZaytonaColors.navy,
+                      )
                     : null,
               ),
       ),

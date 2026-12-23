@@ -62,6 +62,12 @@
       "phone": {"type": "String"}
     }
   },
+  "otpSubtitleSms": "We sent a 4-digit code to {phone} via SMS",
+  "@otpSubtitleSms": {
+    "placeholders": {
+      "phone": {"type": "String"}
+    }
+  },
   "otpResendCountdown": "Resend in {seconds} seconds",
   "@otpResendCountdown": {
     "placeholders": {
@@ -410,5 +416,13 @@
   "chooseAvatarLabel": "Choose your avatar",
   "avatarsUnavailable": "Couldn't load avatars",
   "saveChangesError": "Couldn't save changes",
-  "completeNameFields": "Complete your first and last name"
+  "completeNameFields": "Complete your first and last name",
+  "unitPcs": "pcs",
+  "unitKg": "kg",
+  "unitG": "g",
+  "unitL": "L",
+  "unitMl": "ml",
+  "unitPack": "pack",
+  "unitBox": "box",
+  "unitBottle": "bottle"
 }
