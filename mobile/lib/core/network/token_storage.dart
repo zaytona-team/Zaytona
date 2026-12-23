@@ -85,5 +85,7 @@ static Future<int> readAvatar() async {
     await _storage.delete(key: _userIdKey);
     await _storage.delete(key: _firstNameKey);
     await _storage.delete(key: _phoneKey);
+    await _storage.delete(key: _lastNameKey);
+    await _storage.delete(key: _avatarKey);
   }
 }

@@ -350,6 +350,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logoutAction => 'تسجيل الخروج';
 
   @override
+  String get logoutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get logoutConfirmBody => 'هل أنت متأكد من رغبتك في تسجيل الخروج؟';
+
+  @override
   String get buyingModeLabel => 'وضع التسوّق';
 
   @override

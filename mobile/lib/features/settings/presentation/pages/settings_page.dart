@@ -95,6 +95,23 @@ class _SettingsPageState extends State<SettingsPage> {
     return ZaytonaSheet.show<void>(context, child: const AboutSheet());
   }
 
+  Future<void> _confirmLogout() async {
+    final l10n = AppLocalizations.of(context)!;
+
+    final confirmed = await ZaytonaDialog.show<bool>(
+      context,
+      title: l10n.logoutConfirmTitle,
+      body: l10n.logoutConfirmBody,
+      cancelLabel: l10n.cancelAction,
+      confirmLabel: l10n.logoutAction,
+      onConfirm: () {},
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    await _logout();
+  }
+
   Future<void> _logout() async {
     final router = GoRouter.of(context);
 
@@ -279,7 +296,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 size: ZaytonaButtonSize.lg,
                 block: true,
                 iconLeft: const Icon(Icons.logout, size: 20),
-                onTap: _logout,
+                onTap: _confirmLogout,
               ),
             ],
           ),

@@ -150,6 +150,8 @@
   "arabicLanguage": "العربية",
   "englishLanguage": "English",
   "logoutAction": "Log out",
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmBody": "Are you sure you want to log out?",
   "buyingModeLabel": "Buying mode",
   "showAllFilter": "Show all",
   "urgentFilter": "Urgent",

@@ -543,6 +543,14 @@
   "@logoutAction": {
     "description": "Logout button in settings"
   },
+  "logoutConfirmTitle": "تسجيل الخروج؟",
+    "@logoutConfirmTitle": {
+      "description": "Logout confirmation dialog title"
+  },
+    "logoutConfirmBody": "هل أنت متأكد من رغبتك في تسجيل الخروج؟",
+    "@logoutConfirmBody": {
+      "description": "Logout confirmation dialog body"
+  },
 
   "buyingModeLabel": "وضع التسوّق",
   "@buyingModeLabel": {

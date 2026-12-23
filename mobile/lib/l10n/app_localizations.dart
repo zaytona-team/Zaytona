@@ -707,6 +707,18 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get logoutAction;
 
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out?'**
+  String get logoutConfirmBody;
+
   /// No description provided for @buyingModeLabel.
   ///
   /// In en, this message translates to:

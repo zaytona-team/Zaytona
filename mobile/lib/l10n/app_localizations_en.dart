@@ -331,6 +331,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutAction => 'Log out';
 
   @override
+  String get logoutConfirmTitle => 'Log out?';
+
+  @override
+  String get logoutConfirmBody => 'Are you sure you want to log out?';
+
+  @override
   String get buyingModeLabel => 'Buying mode';
 
   @override
