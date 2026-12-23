@@ -59,25 +59,27 @@ class TripHistoryEntry {
       listId: json['list_id']?.toString() ?? '',
       buyerId: json['buyer_id']?.toString() ?? '',
       buyerName: json['buyer_name']?.toString() ?? '',
-      completedAt: DateTime.tryParse(json['completed_at']?.toString() ?? ''),
+      completedAt: DateTime.tryParse(
+        json['completed_at']?.toString() ?? '',
+      )?.toLocal(),
       itemCount: json['item_count'] is int ? json['item_count'] as int : 0,
       items: items is List
           ? items
-              .whereType<Map>()
-              .map((e) => TripHistoryItem.fromApi(e.cast<String, dynamic>()))
-              .toList()
+                .whereType<Map>()
+                .map((e) => TripHistoryItem.fromApi(e.cast<String, dynamic>()))
+                .toList()
           : const [],
     );
   }
 
   TripHistoryEntry withBuyer(String name, String? avatar) => TripHistoryEntry(
-        tripId: tripId,
-        listId: listId,
-        buyerId: buyerId,
-        buyerName: name,
-        buyerAvatar: avatar,
-        completedAt: completedAt,
-        itemCount: itemCount,
-        items: items,
-      );
+    tripId: tripId,
+    listId: listId,
+    buyerId: buyerId,
+    buyerName: name,
+    buyerAvatar: avatar,
+    completedAt: completedAt,
+    itemCount: itemCount,
+    items: items,
+  );
 }

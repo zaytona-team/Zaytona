@@ -26,7 +26,7 @@ class ActiveTrip {
       listId: json['list_id'] as String?,
       status: json['status'] as String?,
       completedAt: json['completed_at'] != null
-          ? DateTime.tryParse(json['completed_at'] as String)
+          ? DateTime.tryParse(json['completed_at'] as String)?.toLocal()
           : null,
     );
   }

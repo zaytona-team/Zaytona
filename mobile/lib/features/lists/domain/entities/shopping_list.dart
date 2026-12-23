@@ -60,12 +60,16 @@ class ShoppingList {
           : json['bought_count'] as int?,
       urgentCount: items is List
           ? items
-              .where((i) =>
-                  i is Map && i['is_urgent'] == true && i['is_bought'] != true)
-              .length
+                .where(
+                  (i) =>
+                      i is Map &&
+                      i['is_urgent'] == true &&
+                      i['is_bought'] != true,
+                )
+                .length
           : json['urgent_count'] as int?,
       updatedAt: json['updated_at'] is String
-          ? DateTime.tryParse(json['updated_at'] as String)
+          ? DateTime.tryParse(json['updated_at'] as String)?.toLocal()
           : null,
       color: json['color'] as String?,
     );

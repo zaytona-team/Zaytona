@@ -26,16 +26,16 @@ class CatalogEntry {
       categoryId: json['category_id'] as String?,
       imageUrl: json['image_url'] as String?,
       lastUsedAt: json['last_used_at'] is String
-          ? DateTime.tryParse(json['last_used_at'] as String)
+          ? DateTime.tryParse(json['last_used_at'] as String)?.toLocal()
           : null,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'brand': brand,
-        'category_id': categoryId,
-        'image_url': imageUrl,
-        'last_used_at': lastUsedAt?.toIso8601String(),
-      };
+    'name': name,
+    'brand': brand,
+    'category_id': categoryId,
+    'image_url': imageUrl,
+    'last_used_at': lastUsedAt?.toUtc().toIso8601String(),
+  };
 }

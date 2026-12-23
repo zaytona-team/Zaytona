@@ -1,13 +1,7 @@
 /// Mirrors the backend's `History.action` values exactly (US-Story 8) —
 /// see GET /lists/{list_id}/history. No finer-grained taxonomy exists
 /// server-side, so this enum doesn't invent one either.
-enum HistoryType {
-  created,
-  updated,
-  deleted,
-  consumed,
-  restocked,
-}
+enum HistoryType { created, updated, deleted, consumed, restocked }
 
 class HistoryModel {
   final String id;
@@ -56,8 +50,8 @@ class HistoryModel {
     final itemName = metadata is Map ? metadata['name']?.toString() : null;
     final bulkCount =
         metadata is Map && metadata['items'] is List && itemName == null
-            ? metadata['count'] as int?
-            : null;
+        ? metadata['count'] as int?
+        : null;
     return HistoryModel(
       id: json['action_id']?.toString() ?? '',
       listId: json['list_id']?.toString() ?? '',
@@ -66,12 +60,14 @@ class HistoryModel {
       description: bulkCount != null
           ? 'حذف $bulkCount عناصر'
           : type.describe(itemName),
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['created_at']?.toString() ?? '')?.toLocal() ??
           DateTime.now(),
       type: type,
       // undo_available_until/is_undone are never set by the backend today
       // (schema-only, no endpoint writes them) — always non-undoable.
-      canUndo: json['is_undone'] != true && json['undo_available_until'] != null,
+      canUndo:
+          json['is_undone'] != true && json['undo_available_until'] != null,
     );
   }
 }
