@@ -11,13 +11,18 @@ from a group, or the moment they join one). See
 app/services/facade/realtime.py for the emit/join/evict helpers that
 target these same room names from REST-triggered facade methods.
 """
+import logging
+
+import jwt
 from flask import request
-from flask_socketio import join_room
+from flask_socketio import ConnectionRefusedError, join_room
 
 from app.api.v1.security import decode_access_token
 from app.extensions import socketio
 from app.services.facade import get_facade
 from app.sockets.registry import registry
+
+logger = logging.getLogger("zaytona.sockets")
 
 
 def room_for_group(group_id) -> str:
@@ -29,26 +34,39 @@ def room_for_user(user_id) -> str:
 
 
 @socketio.on("connect")
-def handle_connect(auth):
+def handle_connect(auth=None):
     """auth is the dict the client passes as `auth: {...}` on connect
     (flask-socketio's supported way to authenticate a handshake — the
-    real-time equivalent of the Authorization header). Returning False
-    rejects the connection.
+    real-time equivalent of the Authorization header).
+
+    Refusals carry a reason, which the client receives as
+    `connect_error: {"message": <reason>}`:
+      missing_token / token_expired / invalid_token — get a new token first
+      server_error — the token was fine, just try again later
     """
     token = (auth or {}).get("token")
     if not token:
-        return False
+        raise ConnectionRefusedError("missing_token")
     try:
         payload = decode_access_token(token)
-    except Exception:
-        return False
+    except jwt.ExpiredSignatureError:
+        raise ConnectionRefusedError("token_expired")
+    except jwt.InvalidTokenError:
+        raise ConnectionRefusedError("invalid_token")
 
     user_id = payload.get("sub")
     sid = request.sid
     registry.add(user_id, sid)
-    join_room(room_for_user(user_id), sid=sid)
-    for group in get_facade().groups.list_groups_for_user(user_id):
-        join_room(room_for_group(group.group_id), sid=sid)
+    try:
+        join_room(room_for_user(user_id), sid=sid)
+        for group in get_facade().groups.list_groups_for_user(user_id):
+            join_room(room_for_group(group.group_id), sid=sid)
+    except Exception:
+        # Any other exception would leave the client without an answer at
+        # all, waiting forever on a connection that never completes.
+        registry.remove_sid(sid)
+        logger.exception("Could not join the rooms of user %s", user_id)
+        raise ConnectionRefusedError("server_error")
 
 
 @socketio.on("disconnect")
