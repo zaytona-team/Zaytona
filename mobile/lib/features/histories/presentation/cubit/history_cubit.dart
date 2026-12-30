@@ -40,17 +40,23 @@ class HistoryCubit extends Cubit<HistoryState> {
   String? _groupId;
   String? _listId;
 
-  Future<void> reload() {
+  Future<void> reload({bool keepContent = false}) {
     final groupId = _groupId;
     final listId = _listId;
     if (groupId == null || listId == null) return Future.value();
-    return load(groupId, listId);
+    return load(groupId, listId, keepContent: keepContent);
   }
 
-  Future<void> load(String groupId, String listId) async {
+  /// With [keepContent], what's on screen stays there until the new data
+  /// has arrived, or for good if that fails.
+  Future<void> load(
+    String groupId,
+    String listId, {
+    bool keepContent = false,
+  }) async {
     _groupId = groupId;
     _listId = listId;
-    emit(HistoryLoading());
+    if (!keepContent) emit(HistoryLoading());
     final members = await _members(groupId);
     final historyResult = await _getListHistory(GetListHistoryParams(
       listId: listId,
@@ -67,8 +73,11 @@ class HistoryCubit extends Cubit<HistoryState> {
       (_) => const <TripHistoryEntry>[],
       (trips) => _resolveBuyers(trips, members),
     );
+    if (isClosed) return;
     historyResult.fold(
-      (failure) => emit(HistoryLoaded(const [], trips: trips)),
+      (failure) {
+        if (!keepContent) emit(HistoryLoaded(const [], trips: trips));
+      },
       (entries) => emit(HistoryLoaded(entries, trips: trips)),
     );
     _subscribeToRealtime(groupId, listId);
@@ -94,6 +103,9 @@ class HistoryCubit extends Cubit<HistoryState> {
       }));
     }
 
+    _socketSubs.add(
+      _socketService.onReconnected.listen((_) => reload(keepContent: true)),
+    );
     listenOnList('item.added');
     listenOnList('item.updated');
     listenOnList('item.deleted');

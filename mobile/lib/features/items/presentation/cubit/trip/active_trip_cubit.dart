@@ -54,12 +54,27 @@ class ActiveTripCubit extends Cubit<ActiveTripState> {
       }));
     }
 
+    _socketSubs.add(
+      _socketService.onReconnected.listen((_) => _catchUp(listId, myId)),
+    );
     listen('trip.assigned', (data) {
       final trip = ActiveTrip.fromJson(data['trip'] as Map<String, dynamic>);
       emit(ActiveTripLoaded(trip: trip, isMine: trip.buyerId == myId));
     });
     listen('trip.completed', (_) => emit(ActiveTripLoaded(trip: null, isMine: false)));
     listen('trip.cancelled', (_) => emit(ActiveTripLoaded(trip: null, isMine: false)));
+  }
+
+  /// Re-checks the trip after a connection gap. Skips the loading state, and
+  /// keeps the current one if the check fails or a live event beats it.
+  Future<void> _catchUp(String listId, String? myId) async {
+    final before = state;
+    final result = await _getActiveTrip(GetActiveTripParams(listId));
+    if (isClosed || !identical(state, before)) return;
+    result.fold(
+      (_) {},
+      (trip) => emit(ActiveTripLoaded(trip: trip, isMine: trip?.buyerId == myId)),
+    );
   }
 
   /// Locks the caller in as buyer and starts the trip. On a 409 (someone
