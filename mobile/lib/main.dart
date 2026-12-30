@@ -70,8 +70,8 @@ Future<void> main() async {
   if (await TokenStorage.readToken() != null) {
     unawaited(pushService.registerCurrentDevice());
     // Same "still-valid session from a previous launch" logic as the push
-    // registration above — connect() always re-reads the stored token, so
-    // this also covers a token that rotated while the app was closed.
+    // registration above — the access token has often expired since then,
+    // which connect() takes care of.
     unawaited(sl<SocketService>().connect());
   }
 
@@ -90,6 +90,8 @@ class _ZaytonaAppState extends State<ZaytonaApp> with WidgetsBindingObserver {
 
   final List<StreamSubscription<Map<String, dynamic>>> _tripAlertSubscriptions =
       [];
+
+  bool _wasInBackground = false;
 
   @override
   void initState() {
@@ -158,11 +160,14 @@ class _ZaytonaAppState extends State<ZaytonaApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // A background stint can outlive the socket connection (or the access
-    // token backing it) — reconnecting on every foreground resume is
-    // cheap and re-reads a fresh token, unlike a single long-lived
-    // connection that's never proven to still be authenticated.
-    if (state == AppLifecycleState.resumed) {
+    // A background stint can outlive the socket connection without it
+    // noticing — reconnecting is cheap, and also makes the open screen
+    // reload what it missed (see SocketService.onReconnected). A brief loss
+    // of focus (notification shade, permission dialog) goes straight back
+    // to resumed without ever being paused, and needs none of that.
+    if (state == AppLifecycleState.paused) _wasInBackground = true;
+    if (state == AppLifecycleState.resumed && _wasInBackground) {
+      _wasInBackground = false;
       unawaited(() async {
         if (await TokenStorage.readToken() != null) {
           unawaited(sl<SocketService>().connect());
