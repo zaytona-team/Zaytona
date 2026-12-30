@@ -148,87 +148,87 @@ final appRouter = GoRouter(
       path: '/settings',
       builder: (context, state) => const SettingsPage(),
     ),
+    // Bare /groups has no standalone page — forward to the default group
+    // like /home does.
     GoRoute(
       path: '/groups',
-      // Bare /groups has no standalone page — forward to the default group
-      // like /home does. Child routes below carry the real screens.
       builder: (context, state) => const HomeRedirect(),
+    ),
+    // Not a child of /groups: HomeRedirect would stay alive under every group
+    // screen and forward again on each reload of the groups, pulling the user
+    // out of what they are doing.
+    // 'create' and 'join' are no longer routes — CreateGroupSheet and
+    // JoinGroupSheet are shown as modal bottom sheets directly from
+    // their callers (drawer, onboarding).
+    GoRoute(
+      path: '/groups/:groupId',
+      // Key forces a fresh GroupView (and cubits) when switching groups —
+      // go_router reuses the page element for a same-route param change.
+      builder: (context, state) {
+        final groupId = state.pathParameters['groupId']!;
+        return GroupView(key: ValueKey(groupId), groupId: groupId);
+      },
       routes: [
-        // Literal segments must precede ':groupId' so they aren't captured.
-        // 'create' and 'join' are no longer routes — CreateGroupSheet and
-        // JoinGroupSheet are shown as modal bottom sheets directly from
-        // their callers (drawer, onboarding).
         GoRoute(
-          path: ':groupId',
-          // Key forces a fresh GroupView (and cubits) when switching groups —
-          // go_router reuses the page element for a same-route param change.
-          builder: (context, state) {
-            final groupId = state.pathParameters['groupId']!;
-            return GroupView(key: ValueKey(groupId), groupId: groupId);
-          },
+          path: 'settings',
+          builder: (context, state) => GroupSettingsPage(
+            groupId: state.pathParameters['groupId']!,
+            initialData: state.extra is GetGroupLoaded
+                ? state.extra as GetGroupLoaded
+                : null,
+          ),
+        ),
+        GoRoute(
+          path: 'invite',
+          builder: (context, state) => InviteToGroupPage(
+            inviteCode: state.uri.queryParameters['code'] ?? '',
+          ),
+        ),
+        GoRoute(
+          path: 'lists/:listId',
+          builder: (context, state) => ListDetailPage(
+            groupId: state.pathParameters['groupId']!,
+            listId: state.pathParameters['listId']!,
+            listName: state.uri.queryParameters['name'] ?? '',
+            listColor: ZaytonaListAccent.values.firstWhere(
+              (a) => a.name == state.uri.queryParameters['color'],
+              orElse: () => ZaytonaListAccent.indigo,
+            ),
+            isPrivateGroup: state.uri.queryParameters['private'] == 'true',
+          ),
           routes: [
+            // Trip alerts (Story 7) now open as a sheet directly from
+            // the list detail bell (see ListDetailPage._openNotifications)
+            // instead of a pushed route.
             GoRoute(
-              path: 'settings',
-              builder: (context, state) => GroupSettingsPage(
-                groupId: state.pathParameters['groupId']!,
-                initialData: state.extra is GetGroupLoaded
-                    ? state.extra as GetGroupLoaded
-                    : null,
-              ),
-            ),
-            GoRoute(
-              path: 'invite',
-              builder: (context, state) => InviteToGroupPage(
-                inviteCode: state.uri.queryParameters['code'] ?? '',
-              ),
-            ),
-            GoRoute(
-              path: 'lists/:listId',
-              builder: (context, state) => ListDetailPage(
+              path: 'buying',
+              builder: (context, state) => BuyingViewPage(
                 groupId: state.pathParameters['groupId']!,
                 listId: state.pathParameters['listId']!,
                 listName: state.uri.queryParameters['name'] ?? '',
-                listColor: ZaytonaListAccent.values.firstWhere(
-                  (a) => a.name == state.uri.queryParameters['color'],
-                  orElse: () => ZaytonaListAccent.indigo,
-                ),
-                isPrivateGroup: state.uri.queryParameters['private'] == 'true',
               ),
-              routes: [
-                // Trip alerts (Story 7) now open as a sheet directly from
-                // the list detail bell (see ListDetailPage._openNotifications)
-                // instead of a pushed route.
-                GoRoute(
-                  path: 'buying',
-                  builder: (context, state) => BuyingViewPage(
-                    groupId: state.pathParameters['groupId']!,
-                    listId: state.pathParameters['listId']!,
-                    listName: state.uri.queryParameters['name'] ?? '',
-                  ),
-                ),
-                // "Add item" — full-screen catalog (search/browse/my-items/
-                // manual entry). list_detail_page.dart already pushes here.
-                GoRoute(
-                  path: 'add-item',
-                  builder: (context, state) => CatalogPage(
-                    listId: state.pathParameters['listId']!,
-                  ),
-                ),
-                // Activity log (Story 8) — reached from the list app bar.
-                GoRoute(
-                  path: 'history',
-                  builder: (context, state) => BlocProvider(
-                    create: (_) => sl<HistoryCubit>()..load(
-                          state.pathParameters['groupId']!,
-                          state.pathParameters['listId']!,
-                        ),
-                    child: HistoryPage(
-                      listId: state.pathParameters['listId']!,
-                      listName: state.uri.queryParameters['name'] ?? '',
+            ),
+            // "Add item" — full-screen catalog (search/browse/my-items/
+            // manual entry). list_detail_page.dart already pushes here.
+            GoRoute(
+              path: 'add-item',
+              builder: (context, state) => CatalogPage(
+                listId: state.pathParameters['listId']!,
+              ),
+            ),
+            // Activity log (Story 8) — reached from the list app bar.
+            GoRoute(
+              path: 'history',
+              builder: (context, state) => BlocProvider(
+                create: (_) => sl<HistoryCubit>()..load(
+                      state.pathParameters['groupId']!,
+                      state.pathParameters['listId']!,
                     ),
-                  ),
+                child: HistoryPage(
+                  listId: state.pathParameters['listId']!,
+                  listName: state.uri.queryParameters['name'] ?? '',
                 ),
-              ],
+              ),
             ),
           ],
         ),
