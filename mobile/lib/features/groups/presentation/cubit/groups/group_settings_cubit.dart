@@ -85,7 +85,9 @@ class GroupSettingsCubit extends Cubit<GroupSettingsState> {
     }
   }
 
-  Future<void> load(String groupId) async {
+  /// With [keepContent], a loaded screen stays visible — its actions are
+  /// disabled while loading, and a failure only shows a message on it.
+  Future<void> load(String groupId, {bool keepContent = false}) async {
     if (!_canOperate) return;
 
     final current = state;
@@ -98,21 +100,24 @@ class GroupSettingsCubit extends Cubit<GroupSettingsState> {
 
     _isLoading = true;
 
+    final kept = keepContent && current is GroupSettingsLoaded ? current : null;
+    void fail(String message) => emit(
+      kept?.copyWith(actionError: message) ?? GroupSettingsError(message),
+    );
+
     try {
       await _subscribeToRealtime(groupId);
 
       if (!_canOperate) return;
 
-      emit(GroupSettingsLoading());
+      emit(kept?.copyWith(actionInFlight: true) ?? GroupSettingsLoading());
 
       final groupResult = await _getGroup(GetGroupParams(groupId));
 
       if (!_canOperate) return;
 
       await groupResult.fold(
-        (failure) async {
-          emit(GroupSettingsError(failure.message));
-        },
+        (failure) async => fail(failure.message),
         (group) async {
           if (group.isPrivate) {
             emit(GroupSettingsLoaded(group: group, members: const []));
@@ -126,7 +131,7 @@ class GroupSettingsCubit extends Cubit<GroupSettingsState> {
           if (!_canOperate) return;
 
           membersResult.fold(
-            (failure) => emit(GroupSettingsError(failure.message)),
+            (failure) => fail(failure.message),
             (members) =>
                 emit(GroupSettingsLoaded(group: group, members: members)),
           );
@@ -169,6 +174,12 @@ class GroupSettingsCubit extends Cubit<GroupSettingsState> {
         }),
       );
     }
+
+    _socketSubs.add(
+      _socketService.onReconnected.listen(
+        (_) => load(groupId, keepContent: true),
+      ),
+    );
 
     listen('group.member_joined', (_) => load(groupId));
 

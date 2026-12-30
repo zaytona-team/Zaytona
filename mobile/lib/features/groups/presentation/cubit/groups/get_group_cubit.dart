@@ -114,6 +114,10 @@ class GetGroupCubit extends Cubit<GetGroupState> {
       );
     }
 
+    _socketSubs.add(
+      _socketService.onReconnected.listen((_) => load(groupId, force: true)),
+    );
+
     listen('group.updated');
     listen('group.member_joined');
     listen('group.member_removed');

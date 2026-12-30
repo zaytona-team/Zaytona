@@ -101,6 +101,9 @@ class ListGroupsCubit extends Cubit<ListGroupsState> {
   }
 
   void _subscribeToRealtime() {
+    _socketService.onReconnected.listen((_) {
+      if (state is! ListGroupsInitial) refresh();
+    });
     _socketService.on('group.updated').listen((data) {
       final group = data['group'];
       if (group is Map<String, dynamic>) patchGroup(Group.fromJson(group));
