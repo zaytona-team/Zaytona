@@ -120,6 +120,10 @@ class GroupListsCubit extends Cubit<GroupListsState> {
       );
     }
 
+    _socketSubs.add(
+      _socketService.onReconnected.listen((_) => _scheduleRefresh(groupId)),
+    );
+
     listen('list.created');
     listen('list.updated');
     listen('list.deleted');

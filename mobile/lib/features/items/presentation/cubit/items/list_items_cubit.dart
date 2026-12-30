@@ -74,12 +74,46 @@ class ListItemsCubit extends Cubit<ListItemsState> {
       }));
     }
 
+    _socketSubs.add(
+      _socketService.onReconnected.listen((_) => _catchUp(listId)),
+    );
     listen('item.added', (data) => itemAdded(ListItem.fromJson(data['item'])));
     listen('item.updated', (data) => _remoteReplace(ListItem.fromJson(data['item'])));
     listen('item.purchased', (data) => _remoteReplace(ListItem.fromJson(data['item'])));
     listen('item.unpurchased', (data) => _remoteReplace(ListItem.fromJson(data['item'])));
     listen('item.deleted', (data) => _remoteRemove(data['list_item_id'] as String));
     listen('item.bulk_deleted', (_) => load(listId));
+  }
+
+  /// Re-fetches the list after a connection gap without replacing it with
+  /// the loading state, so the user keeps their place in it. If the fetch
+  /// fails, what's on screen stays.
+  Future<void> _catchUp(String listId) async {
+    if (state is ListItemsError) return load(listId);
+    while (true) {
+      final before = state;
+      if (isClosed || before is! ListItemsLoaded) return;
+      final writing = {...before.pendingIds, ..._writingIds};
+      final result = await _getListItemsUseCase(GetListItemsParams(listId));
+      if (isClosed) return;
+      // Something changed while fetching, and there's no telling whether
+      // the result includes it — fetch again.
+      if (!identical(state, before)) continue;
+      writing.addAll(_writingIds);
+      result.fold((_) {}, (items) {
+        // Rows being written keep their on-screen version: the server may
+        // not have had the new value yet when it answered.
+        final onScreen = {
+          for (final i in before.items)
+            if (writing.contains(i.listItemId)) i.listItemId: i,
+        };
+        emit(ListItemsLoaded(
+          [for (final i in items) onScreen[i.listItemId] ?? i],
+          pendingIds: before.pendingIds,
+        ));
+      });
+      return;
+    }
   }
 
   void _remoteReplace(ListItem item) {
